@@ -22,35 +22,68 @@
 
 ### Training flow
 
-1. Sample a context `x` and four continuations from the pretrained model `rho`
+1. Sample a context and four continuations from the pretrained model
 2. A human picks the best of the four
-3. Train a reward model: `rho` plus a randomly initialized linear head, one epoch
-4. Train the policy `pi` (initialized to `rho`) with PPO on the reward minus a KL penalty, 2M episodes
-5. **Online** case: keep labeling samples from the current `pi` and retrain the reward model (20 trainings in total), each time from `rho`
+3. Train a reward model: the pretrained model plus a randomly initialized linear head, one epoch
+4. Train the policy model (initialized to the pretrained model) with PPO on the reward minus a KL penalty, 2M episodes
+5. **Online** case: keep labeling samples from the current policy model and retrain the reward model (20 trainings in total), each time from the pretrained model
 
 ### Algorithm
 
 ```python
-D = [(x, ys, human_best(x, ys)) for x, ys in sample_from(rho, n=4)]
-r = train_reward(init_from(rho), D)
-pi = copy(rho)
+# Three models, all built from GPT-2 774M
+pretrained_model = load_gpt2_774m()  # frozen: the reference for "normal text"
 
-for batch in range(num_ppo_batches):
-    x, y = pi.sample(contexts)
-    R = r(x, y) - beta * (pi.logp(y, x) - rho.logp(y, x))
-    ppo_update(pi, x, y, R)
+# Reward model = GPT-2 + a new linear head that outputs one score
+# Why start from GPT-2: it already understands text, it only has to learn what people prefer
+reward_model = add_score_head(copy(pretrained_model))
 
-    if online and time_to_retrain(batch):
-        D += label(sample_from(pi))
-        r = train_reward(init_from(rho), D)
+comparisons = []
+for context in labeling_contexts:
+    # Why 4: the labeler reads the context once and compares several continuations
+    candidates = [pretrained_model.generate(context) for _ in range(4)]
+    best = ask_human_for_best(context, candidates)
+    comparisons.append((context, candidates, best))
+
+train_reward_model(reward_model, comparisons)  # the chosen candidate should score highest
+
+# Policy model = the model we actually want to improve
+# Why a copy of GPT-2: it starts out fluent, RL only has to steer it
+policy_model = copy(pretrained_model)
+
+for step in range(num_ppo_batches):
+    context = sample(contexts)
+    response = policy_model.generate(context)
+
+    # log_prob: log of the probability that a model writes exactly this response
+    # after this context (sum of the per-token log probabilities)
+    policy_log_prob = policy_model.log_prob(response, context)
+    pretrained_log_prob = pretrained_model.log_prob(response, context)
+
+    # log(a) - log(b) = log(a / b): how much more likely the response is now than under GPT-2
+    # 0 = no change, positive = the policy has drifted towards this text
+    drift = policy_log_prob - pretrained_log_prob
+
+    # Why subtract: get a high score, but pay for moving away from GPT-2
+    # Without this penalty the policy finds gibberish that fools the scorer
+    rl_reward = reward_model(context, response) - kl_penalty_weight * drift
+
+    # Why PPO: generated tokens are discrete, so we cannot backpropagate from the score into them
+    ppo_update(policy_model, context, response, rl_reward)
+
+    if online and time_to_retrain(step):
+        # Why: the policy now writes text unlike anything the reward model got labels for
+        comparisons += label_new_samples(policy_model)
+        reward_model = add_score_head(copy(pretrained_model))
+        train_reward_model(reward_model, comparisons)
 ```
 
 ### Equations
 
-- Reward model loss (negative log-likelihood of the chosen option `b`): `-E log[ exp(r(x, y_b)) / sum_i exp(r(x, y_i)) ]`
-- RL reward: `R(x, y) = r(x, y) - beta * log( pi(y|x) / rho(y|x) )`
-- Optimal policy under a KL constraint: `pi_opt(y|x) proportional to rho(y|x) * exp(r(x, y) / beta)`
-- `beta` is either fixed or adjusted by a controller to hit a target KL
+- Reward model loss (negative log-likelihood of the chosen candidate): `-E log[ exp(score(context, best)) / sum_i exp(score(context, candidate_i)) ]`
+- RL reward: `rl_reward = score(context, response) - kl_penalty_weight * log( policy(response|context) / pretrained(response|context) )`
+- Optimal policy under a KL constraint: `optimal_policy(response|context) proportional to pretrained(response|context) * exp(score(context, response) / kl_penalty_weight)`
+- `kl_penalty_weight` (`beta` in the paper) is either fixed or adjusted by a controller to hit a target KL
 
 ### Model
 

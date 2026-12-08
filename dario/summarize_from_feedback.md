@@ -31,19 +31,34 @@
 ### Algorithm
 
 ```python
-sft = supervised_finetune(pretrained, tldr)
-D, policies = [], [sft]
+# GPT-3-style model, first taught to imitate human-written TL;DRs (then kept frozen)
+supervised_model = supervised_finetune(pretrained_model, tldr_posts)
+comparisons, policy_models = [], [supervised_model]
 
-for round in range(num_batches):
-    D += humans_compare(sample_pairs(policies + [references]))
-    rm = train_reward_model(init_from(sft), D)  # 1 epoch
+for feedback_round in range(num_feedback_rounds):
+    # Why sample from every policy so far: the reward model must judge a range of summary styles
+    comparisons += humans_compare(sample_pairs(policy_models + [reference_summaries]))
 
-    pi, value = copy(sft), copy(rm)  # separate policy and value nets
-    for x in posts:
-        y = pi.sample(x)
-        R = rm(x, y) - beta * log(pi.prob(y, x) / sft.prob(y, x))
-        ppo_update(pi, value, x, y, R)
-    policies.append(pi)
+    # Reward model = supervised model + a linear head that scores a (post, summary) pair
+    reward_model = add_score_head(copy(supervised_model))
+    train_reward_model(reward_model, comparisons)  # 1 epoch, so it does not overfit
+
+    policy_model = copy(supervised_model)
+    # Value model predicts the expected score, which PPO uses as its baseline
+    # Why a separate network: value updates then cannot damage the policy's weights
+    value_model = copy(reward_model)
+
+    for post in tldr_posts:
+        summary = policy_model.generate(post)
+
+        # How much more likely this summary is now than under the supervised model
+        drift = policy_model.log_prob(summary, post) - supervised_model.log_prob(summary, post)
+
+        # Why subtract: stop the policy wandering into text that only fools the reward model
+        rl_reward = reward_model(post, summary) - kl_penalty_weight * drift
+
+        ppo_update(policy_model, value_model, post, summary, rl_reward)
+    policy_models.append(policy_model)
 ```
 
 ### Inference
@@ -52,8 +67,8 @@ for round in range(num_batches):
 
 ### Equations
 
-- Reward loss: `-E log sigmoid( r(x, y_preferred) - r(x, y_other) )`
-- RL reward: `R(x, y) = r(x, y) - beta * log[ pi_RL(y|x) / pi_SFT(y|x) ]`
+- Reward loss: `-E log sigmoid( score(post, preferred) - score(post, other) )`
+- RL reward: `rl_reward = score(post, summary) - kl_penalty_weight * log[ policy(summary|post) / supervised(summary|post) ]`
 
 ### Model
 
