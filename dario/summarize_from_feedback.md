@@ -41,7 +41,7 @@ for feedback_round in range(num_feedback_rounds):
 
     # Reward model = supervised model + a linear head that scores a (post, summary) pair
     reward_model = add_score_head(copy(supervised_model))
-    train_reward_model(reward_model, comparisons)  # 1 epoch, so it does not overfit
+    train_reward_model(reward_model, comparisons)  # 1 epoch
 
     policy_model = copy(supervised_model)
     # Value model predicts the expected score, which PPO uses as its baseline
