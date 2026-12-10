@@ -1,191 +1,123 @@
 # [Embarrassingly Simple Self-Distillation Improves Code Generation](https://arxiv.org/abs/2604.01193)
 
-**TL;DR:** Sample one solution per prompt from the model at a high, truncated temperature. Do not check whether it is correct. Fine-tune the same model on these samples with plain SFT. LiveCodeBench pass@1 goes up by 2 to 13 points, because training reshapes each token distribution in a way that no decoding setting can copy.
+## Meta
 
-**Source Code:** [apple/ml-ssd](https://github.com/apple/ml-ssd)
-
-**Datasets:**
-- Training prompts: about 10K competitive-programming problems from the rStarCoder seed subset. Only the prompts are used, not the reference solutions.
-- Evaluation: LiveCodeBench v6 (Feb–May 2025, main) and v5 (Aug 2024–Feb 2025).
-- Out-of-domain checks: AIME'24 and '25, HumanEval (Python, Shell), CruxEval and MMLU.
-
-**Author:** Apple (Ruixiang Zhang, Richard He Bai, Huangjie Zheng, Navdeep Jaitly, Ronan Collobert, Yizhe Zhang)
-
-**Journal:** arXiv (2604.01193)
-
-**Year of Submission:** 2026
+* Journal   - arXiv
+* Year      - 2026
+* Author    - Apple (Ruixiang Zhang, Richard He Bai, Huangjie Zheng, Navdeep Jaitly, Ronan Collobert, Yizhe Zhang)
+* Code      - [github.com/apple/ml-ssd](https://github.com/apple/ml-ssd)
+* Slides    -
+* One liner - Fine-tunes a code model on its own unverified samples, drawn at a high, truncated temperature. This gains up to +12.9 pass@1 on LiveCodeBench with no verifier, teacher or RL.
+* Model     - Llama-3.1-8B-Instruct, Qwen3-4B-Instruct/Thinking-2507, Qwen3-30B-A3B-Instruct/Thinking-2507, GPT-OSS-20B
+* Datasets  - About 10K rStarCoder seed prompts, with prompts only and no reference solutions (training). LiveCodeBench v6 and v5 (evaluation). AIME, HumanEval, CruxEval and MMLU (out-of-domain)
+* Baselines - The base model with official sampling settings, and the base model at its best-tuned temperature
 
 ## What problem does it solve?
 
-- Can a code model improve using only its own unverified outputs? That rules out a verifier, unit tests, a teacher, a reward model and RL.
-- The existing routes all have a cost:
-  - Teacher distillation is capped by the teacher.
-  - RL with verifiable rewards needs an execution sandbox and can be unstable.
-  - Intrinsic-reward RL (majority vote, entropy minimization) can reward-hack and collapse.
-- The paper's diagnosis is the **precision–exploration conflict**. Code has two kinds of token positions:
-  - **Locks.** One token is clearly right, but a long tail of wrong tokens remains. A lock needs precision, which means a low temperature.
-  - **Forks.** Several continuations are all viable, such as which algorithm or which loop structure. A fork needs exploration, which means a higher temperature.
-- One evaluation temperature has to serve both. A low temperature protects the locks but collapses the forks onto the single top choice. A high temperature opens the forks but lets the tail back in at the locks.
+- Can a code model improve from its own outputs alone, with no unit tests, teacher, reward model or RL?
+  - Teacher distillation is capped by the teacher
+  - RL with verifiable rewards needs a sandbox and can be unstable
+  - Intrinsic-reward RL (majority vote, entropy minimization) can reward-hack and collapse diversity
+- **Precision–exploration conflict:** code has two kinds of token positions
+  - **Lock:** one token is right, but a distractor tail remains. A lock wants a low temperature.
+  - **Fork:** several continuations are viable, such as the choice of algorithm. A fork wants a higher temperature.
+  - A single evaluation temperature must compromise between the two
 
 ## How does it solve it?
 
-The method is called SSD (simple self-distillation).
-
 ### Training flow
 
-1. Freeze a copy of the base model as the "teacher". It is the same model, just decoded differently.
-2. For each prompt, sample **one** solution with a training temperature `T_train` and truncation (top-k and/or top-p).
-3. Drop only degenerate outputs: empty ones and single-line stubs. No tests are run, and wrong solutions stay in.
-4. Fine-tune the base model on these (prompt, solution) pairs with ordinary token-level cross-entropy.
-5. Decode the fine-tuned model with a separate evaluation setting (`T_eval`, top-k, top-p).
+1. Keep a frozen copy of the base model as the "teacher". It is the same model, decoded differently.
+2. For each prompt, sample **one** solution at training temperature `T_train` with top-k/top-p truncation
+3. Drop only empty outputs and single-line stubs. No tests are run, and wrong solutions stay in.
+4. Fine-tune the base model on the (prompt, solution) pairs with plain token-level cross-entropy
 
-Training setup:
-- Megatron-LM on 8×B200, AdamW with cosine decay, peak LR 5e-6, global batch 32, sequence length 65,536.
-- Instruct models train for 2,500 iterations; thinking models for 300.
+### Inference
 
-Models:
-- Llama-3.1-8B-Instruct
-- Qwen3-4B-Instruct/Thinking-2507
-- Qwen3-30B-A3B-Instruct/Thinking-2507
-- GPT-OSS-20B
+1. Sample from the fine-tuned model with its own `T_eval`, top-k and top-p
+2. Nothing else happens at test time
 
-### Pseudocode
+### Algorithm
 
 ```python
-def sample_self_distillation_data(base_model, prompts, train_temperature, train_top_k, train_top_p):
+def simple_self_distillation(base_model, prompts, train_decoding, eval_decoding):
     training_pairs = []
     for prompt in prompts:
-        # One sample per prompt is enough. Nothing is executed and nothing is
-        # checked for correctness: the gain comes from the *shape* of the
-        # sampled distribution, not from the samples being right.
-        solution = base_model.generate(
-            prompt,
-            temperature=train_temperature,  # usually > 1: flattens the head of each distribution
-            top_k=train_top_k,              # truncation cuts the distractor tail
-            top_p=train_top_p,
-        )
+        # One sample per prompt. Correctness is never checked: the signal is the
+        # *shape* of the tempered + truncated distribution, not right answers.
+        solution = base_model.generate(prompt, **train_decoding)
         if is_empty(solution) or is_single_line_stub(solution):
-            continue  # the only filter: degenerate outputs
+            continue
         training_pairs.append((prompt, solution))
-    return training_pairs
 
-
-def simple_self_distillation(base_model, prompts, train_decoding, eval_decoding):
-    training_pairs = sample_self_distillation_data(base_model, prompts, **train_decoding)
-
-    student = copy_of(base_model)  # starts from the same weights as the teacher
+    student = copy_of(base_model)
     for prompt, solution in batches(training_pairs):
-        # Plain SFT: negative log-likelihood of the sampled tokens
-        loss = -student.log_prob(solution, given=prompt).sum()
+        loss = -student.log_prob(solution, given=prompt).sum()  # plain SFT
         loss.backward()
         optimizer.step()
 
-    # The evaluation temperature is tuned separately. It composes with the
-    # training temperature (see "Hyperparameters" below).
     return lambda prompt: student.generate(prompt, **eval_decoding)
-```
 
-What the student is actually fitted to, per context. This follows vLLM's order: temperature first, then top-k, then top-p.
 
-```python
 def tempered_truncated_target(teacher_next_token_probs, temperature, top_k, top_p):
-    # Temperature is a power transform: p ** (1 / T), renormalized
+    """What the student is actually fitted to at each context (vLLM order: T, then top-k, then top-p)."""
     tempered = teacher_next_token_probs ** (1 / temperature)
     tempered = tempered / tempered.sum()
 
-    # Keep the top-k tokens, then the smallest prefix of them reaching top_p mass
     ranked_tokens = tempered.argsort(descending=True)[:top_k]
     cumulative_mass = tempered[ranked_tokens].cumsum() / tempered[ranked_tokens].sum()
     kept_tokens = ranked_tokens[: first_index_where(cumulative_mass >= top_p) + 1]
 
-    # Renormalize on the kept support; everything else gets zero
     target = zeros_like(tempered)
     target[kept_tokens] = tempered[kept_tokens] / tempered[kept_tokens].sum()
     return target
-
-# Sampling one solution and training on it with cross-entropy is a one-sample
-# estimate of: cross_entropy(tempered_truncated_target(...), student_next_token_probs)
 ```
+
+- Sampling a solution and training on it is a one-sample estimate of `cross_entropy(tempered_truncated_target, student)` at every position
 
 ### Equations
 
-Per-context loss is the cross-entropy from the tempered, truncated teacher `q` to the student:
+- Per-context loss: `L(θ) = E_{v~q}[-log p_θ(v | context)]`, where `q` is the tempered, truncated teacher
+- Decomposition, with retained set `S` and `T = T_train`:
 
-`L(θ) = E_{v~q}[ -log p_θ(v | context) ]`
+  `L(θ) = -log KeptMass_θ(S) + (1 - T) · H_{1/T}(p_θ(·|S)) + T · KL(q ‖ p_{θ,T}(·|S)) + const`
 
-The paper decomposes it, for retained token set `S` and `T = T_train`:
+  - **Support compression,** `-log KeptMass_θ(S)`: pushes the student's mass off the tokens outside `S`. This **sharpens locks** by removing the tail from the weights.
+  - **Within-support reshaping,** `(1 - T) · H_{1/T}`: `H_{1/T}` is the Rényi entropy of order `1/T`. For `T > 1` the coefficient is negative, so minimizing the loss raises entropy among the kept tokens. This **flattens forks**.
+  - **Alignment,** `T · KL(...)`: matches the tempered student to the target inside `S`
+- At `T = 1` with no truncation the expected gradient is zero, because `E_{y~p_θ}[∇ log p_θ(y)] = 0`. All of the signal comes from the mismatch between the decoding transform and the identity.
+- Without truncation, performance tracks `T_eff = T_train × T_eval` (R² = 0.75), peaking near `T_eff ≈ 1.2`
 
-`L(θ) = -log KeptMass_θ(S)  +  (1 - T) · H_{1/T}(p_θ(·|S))  +  T · KL(q ‖ p_{θ,T}(·|S))  +  const`
+### Model
 
-1. **Support compression**, `-log KeptMass_θ(S)`. This term pushes the student's probability off tokens outside `S`. Their logit gradient is `+p_θ(v)`, which drives them down. This term **sharpens the locks**: the distractor tail is deleted from the model itself, not just hidden at decode time.
-2. **Within-support reshaping**, `(1 - T) · H_{1/T}(...)`. `H_{1/T}` is the Rényi entropy of order `1/T`. With `T > 1` the coefficient is negative, so minimizing the loss *raises* the entropy among the kept tokens. This term **flattens the forks**: viable alternatives get closer to equal probability.
-3. **Alignment**, `T · KL(...)`. This term matches the tempered student to the target inside `S`.
+- Megatron-LM on 8×B200, AdamW with cosine decay, peak LR 5e-6, global batch 32, sequence length 65,536
+- 2,500 iterations for instruct models, 300 for thinking models
+- Sampling with vLLM
 
-Why plain self-training at `T = 1` without truncation does nothing: the expected gradient of `log p_θ(y)` with `y ~ p_θ` is zero (the score-function identity). The model is already a fixed point of its own samples, so all of SSD's signal comes from the mismatch between the training-time decoding transform and the identity.
+## How is this paper novel?
 
-### Why can't you just tune the decoder?
+- Shows that self-training with **no correctness filter** helps code generation. STaR, ReST-EM and CodeRL all filter samples by correctness.
+- Explains the gain as per-context distribution reshaping (locks sharpened, forks flattened). A global decoding knob cannot do this, because any temperature/top-k/top-p is the same power transform in every context.
+- Keeps pass@k diversity, unlike entropy-minimization style unsupervised RL
 
-- Any decode-only policy, meaning any temperature, top-k or top-p, applies **one** power transform to a prefix of the frozen token ranking, and it applies the same one in every context.
-- It cannot sharpen locks and flatten forks at the same time, because it doesn't know which context is which.
-- SSD bakes the truncation into the weights. Afterwards, the tail at a lock is already small. You can then decode at a moderate temperature that explores at forks without reopening the tail at locks.
-- Empirically, sweeping the base model's temperature moves pass@1 by only 1.5–3 points, while SSD gains up to 12.9.
+## List of experiments
 
-### Hyperparameters
-
-- **Without truncation,** performance tracks the effective temperature `T_eff = T_train × T_eval`, with R² = 0.75. The peak is near `T_eff ≈ 1.2`. Training and evaluation temperatures compose.
-- **With truncation,** the ceiling rises. Example: Qwen3-30B-Instruct, `T_train = 2.0`, training top-k 10, `T_eval = 1.1` gives 49.7% pass@1 (+7.3), above every untruncated run in the sweep. Stricter truncation also moves the optimal `T_eff` higher.
-
-### Inference
-
-Ordinary sampling from the fine-tuned model with its own tuned `T_eval` and truncation. Nothing extra happens at test time.
-
-## Results
-
-LiveCodeBench v6 pass@1, base → SSD:
-
-| Model | Gain (pp) |
+| LiveCodeBench v6 pass@1 | Gain over base |
 |---|---|
-| Qwen3-30B-A3B-Instruct | +12.9 (42.4 → 55.3) |
+| Qwen3-30B-A3B-Instruct | **+12.9** (42.4 → 55.3) |
 | Qwen3-4B-Instruct | +7.5 |
 | GPT-OSS-20B | +5.3 |
 | Llama-3.1-8B-Instruct | +3.5 |
 | Qwen3-4B-Thinking | +3.3 |
 | Qwen3-30B-A3B-Thinking | +2.1 |
 
-- **The gains are larger on hard problems.** For Qwen3-30B-Instruct the pass@1 gains are:
+- **LCB v5:** Qwen3-30B-Instruct goes from 45.8 to 54.3 (+8.5)
+- **Gains are larger on harder problems.** Qwen3-30B-Instruct pass@1 gains are easy +6.5, medium +14.2 and hard +15.3. Hard pass@5 goes from 31.1 to 54.1.
+- **pass@5 gains exceed pass@1 gains:** Qwen3-30B-Instruct gains +18.1 at pass@5 vs +12.9 at pass@1. Qwen3-4B-Instruct gains +15.8 vs +7.5.
+- **SSD beats the best-tuned base temperature.** Sweeping the base temperature moves pass@1 by only 1.5–3 points. SSD still leads by +11.8 (Qwen3-30B-Instruct), +5.8 (4B-Instruct), +2.2 (4B-Thinking) and +1.1 (30B-Thinking).
+- **Out-of-domain:** the 30B models stay within about ±2 points everywhere. The smaller models show uneven trade-offs:
 
-  | Difficulty | Gain (pp) |
-  |---|---|
-  | Easy | +6.5 |
-  | Medium | +14.2 |
-  | Hard | +15.3 |
-
-  Hard pass@5 goes from 31.1 to 54.1.
-- **pass@5 gains exceed pass@1 gains.** For Qwen3-30B-Instruct they are +18.1 and +12.9. So diversity is preserved and not collapsed, unlike in entropy-minimization methods.
-- **The gains hold against the best-tuned base temperature.** SSD still leads by:
-
-  | Model | Lead (pp) |
-  |---|---|
-  | Qwen3-30B-Instruct | +11.8 |
-  | Qwen3-4B-Instruct | +5.8 |
-  | Qwen3-4B-Thinking | +2.2 |
-  | Qwen3-30B-Thinking | +1.1 |
-- **The gains don't come from correct samples.** A stress test used Qwen3-30B-Instruct at `T_train = 2.0` with no truncation:
-  - About 62% of the training samples contained no extractable code at all.
-  - The final training loss was 11.29.
-  - The best checkpoint still reached 48.1% pass@1 (+5.7) and 64.0% pass@5 (+10.5).
-- **Thinking models gain less** (+2 to +3). Plausibly their long reasoning already provides fork-level exploration, though this is my reading and not the paper's.
-- **Toy model.** A finite-state machine with forks and locks shows the mechanism:
-
-  | | Teacher | Student |
-  |---|---|---|
-  | Best success rate | 8.32% (at T = 0.64) | 13.77% (at T = 2.09) |
-  | Probability mass on the correct token at a lock | — | 94.8% |
-  | Probability distribution across options at a fork | [48, 18, 17, 17]% | [32, 23, 23, 23]%, a near-uniform plateau |
-
-### Out-of-domain (Table 5)
-
-| Model | AIME'24 | AIME'25 | HE Py | HE Shell | Crux In | Crux Out | MMLU |
+| Out-of-domain | AIME'24 | AIME'25 | HE Py | HE Shell | Crux In | Crux Out | MMLU |
 |---|---|---|---|---|---|---|---|
 | Llama-3.1-8B-Instruct | 4.7 | 2.0 | 65.2 | 25.3 | 33.9 | 5.9 | 68.4 |
 | + SSD | 0.3 | 0.3 | 67.1 | 29.1 | 38.8 | 10.1 | 68.3 |
@@ -198,24 +130,65 @@ LiveCodeBench v6 pass@1, base → SSD:
 | Qwen3-30B-Thinking | 91.3 | 80.5 | 94.5 | 52.5 | 94.4 | 92.4 | 78.7 |
 | + SSD | 90.6 | 80.1 | 95.1 | 50.6 | 92.5 | 91.6 | 78.4 |
 
-- The 30B models stay within about ±2 points everywhere.
-- Smaller models trade off unevenly:
-  - Qwen3-4B-Instruct loses 15.8 points on HumanEval Shell and 6.3 on AIME'24.
-  - Llama-8B's AIME collapse is a format failure: it writes a code block instead of a numeric answer.
+- Llama-8B's AIME collapse is a format failure: it writes a code block instead of a numeric answer
 
-## Limitations and open questions
+### Ablation Studies
 
-- **High-temperature runs are fragile.** The untruncated high-temperature variant depends on evaluation-time truncation. It falls below baseline at `T_eval = 1.3`.
-- **Narrow fine-tuning leaks into other domains** for small models (see the out-of-domain table). The training set is code only.
-- **Much of the analysis uses one model.** The mechanism analysis (token-rank mass, post-truncation entropy) is on Qwen3-30B-Instruct, plus the toy.
-- **The evaluation set is small.** LiveCodeBench v6 has only about 131 problems, so a few points of pass@1 is a handful of problems. The paper averages over 10 repetitions per configuration.
-- **There are three hyperparameters per stage.** Training and evaluation each have a temperature, a top-k and a top-p. They interact, and the best setting differs per model.
-- **My open question: what about the base model's own test-filtered samples?** Comparing SSD with rejection-sampling fine-tuning would show how much a verifier adds on top of the reshaping effect.
+- **Training-time truncation:** raises the ceiling. On Qwen3-30B-Instruct, `T_train = 2.0` with top-k 10 and `T_eval = 1.1` gives 49.7% pass@1 (+7.3), above every untruncated run. Stricter truncation shifts the optimal `T_eff` higher.
+- **Garbage-data stress test:** `T_train = 2.0` with no truncation. About 62% of the samples contain no extractable code and the final loss is 11.29, yet the best checkpoint still gives 48.1% pass@1 (+5.7) and 64.0% pass@5 (+10.5). It falls below baseline at `T_eval = 1.3`.
+- **Toy model** (an FSM with forks and locks):
+  - The teacher's best success rate is 8.32% (at T = 0.64). The student's is 13.77% (at T = 2.09).
+  - Locks: the student keeps 94.8% of the mass on the correct token
+  - Forks: the teacher's probabilities over the options are [48, 18, 17, 17]%. The student's are [32, 23, 23, 23]%, a near-uniform plateau.
+- **Token-rank analysis** (Qwen3-30B-Instruct): SSD has less tail mass and keeps more tokens after truncation at the same `T_eval`
 
-## Related
+### Efficiency analysis
 
-- Hinton et al. 2015 (distillation) and Furlanello et al. 2018 (Born-Again Networks): self-distillation with soft targets.
-- STaR (Zelikman 2022), ReST-EM (Singh 2024) and CodeRL: self-training that **filters** samples by correctness. SSD's point is that you don't need the filter.
-- TTRL, entropy minimization and unsupervised RLVR: these use intrinsic rewards and tend to collapse diversity. SSD keeps pass@k.
-- Nucleus sampling (Holtzman 2020) and truncation as desmoothing (Hewitt 2022): the decode-time versions of the truncation that SSD moves into the weights.
-- Forking tokens (Bigelow 2025) and high-entropy minority tokens (Wang 2025): the "fork" side of the lock/fork picture.
+- One sample per prompt and a single round of SFT. There is no execution sandbox, reward model or RL loop.
+- Inference cost is unchanged
+
+## Preliminaries
+
+### Temperature and truncation
+
+- Temperature `T` is a power transform `p ** (1 / T)`, renormalized. `T < 1` sharpens and `T > 1` flattens.
+- Top-k keeps the k most likely tokens. Top-p keeps the smallest prefix whose mass reaches p. Both cut the tail at decode time only; SSD moves that cut into the weights.
+
+### Rényi entropy
+
+- `H_α(p) = log(Σ p_i^α) / (1 - α)`. As `α → 1` it becomes Shannon entropy.
+
+## GPU hours
+
+- Not reported. Training ran on 8×B200.
+
+## Key takeaways
+
+- A model's own unverified samples carry a useful signal when they are drawn under a **different** decoding transform than the identity
+- The gain comes from reshaping the distribution, not from correct samples: the 62%-garbage run still helps
+- Decoding knobs are global, while the right temperature is per-context. Training can learn the per-context version; tuning the decoder cannot.
+- Thinking models gain the least (+2 to +3). My guess is that long reasoning already supplies fork-level exploration.
+
+## What I still do not understand?
+
+- How much would a test filter add on top? The obvious comparison is SSD vs rejection-sampling fine-tuning on the same samples.
+- LCB v6 has only about 131 problems, so a few points of pass@1 is a handful of problems. The paper averages 10 repetitions, but the variance across seeds of the SFT run itself is unclear.
+- Does iterating SSD keep helping, or does it converge once the tails are gone?
+- The main per-model table is an image. These notes only use the numbers the paper quotes in its prose.
+
+## Ideas to pursue
+
+- Iterate SSD for several rounds and track when pass@1 and pass@k saturate
+- Apply a different truncation per position, chosen by an entropy estimate, instead of one global training top-k
+- Try it on non-code reasoning (math, Lean proofs), where locks and forks also exist
+- Mix in a small amount of general data to stop the out-of-domain regressions in small models
+
+## Similar papers
+
+- [STaR: Bootstrapping Reasoning With Reasoning](https://arxiv.org/abs/2203.14465)
+- [Beyond Human Data: Scaling Self-Training for Problem-Solving with Language Models (ReST-EM)](https://arxiv.org/abs/2312.06585)
+- [Born-Again Neural Networks](https://arxiv.org/abs/1805.04770)
+- [TTRL: Test-Time Reinforcement Learning](https://arxiv.org/abs/2504.16084)
+- [The Curious Case of Neural Text Degeneration (nucleus sampling)](https://arxiv.org/abs/1904.09751)
+- [Truncation Sampling as Language Model Desmoothing](https://arxiv.org/abs/2210.15191)
+- [Evaluating Large Language Models Trained on Code](../dario/codex.md)
