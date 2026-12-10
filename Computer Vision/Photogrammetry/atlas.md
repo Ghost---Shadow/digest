@@ -49,6 +49,48 @@
    - No step exceeds the 128-frame context, and no view is ever forgotten
 5. For 3D, optionally **densify** first: generate extra RGB views, then predict splats from the input plus generated views
 
+### Flow diagram
+
+```mermaid
+flowchart TD
+    subgraph Train["Training"]
+        D["Internal images + videos"] --> SFM["In-house SfM: poses, native camera models"]
+        SFM --> CAP["Caption every video"]
+        CAP --> SAMP["Covisibility sampling, 1 of 5 view orders"]
+        SAMP --> TF["Teacher-forcing sequence: clean blocks + noisy copies of outputs"]
+        TF --> S1["Stage 1: text-to-image, 256x256"]
+        S1 --> S2["Stage 2: joint T2I + view generation"]
+        S2 --> S3["Stage 3: grow to 128 frames at 1280x720"]
+        S3 --> S4["Stage 4: distill to 8 steps, guidance baked in"]
+        S4 --> A14["Atlas 14B"]
+        A14 --> P3D["Post-train on posed depth"]
+        P3D --> A3D["Atlas-3D: depth + Gaussian splats"]
+    end
+
+    subgraph Infer["Inference"]
+        IN["Inputs: text, 0-128 posed views, optional scale anchors"] --> ENC["Encode inputs once, KV-cache"]
+        ENC --> KF["Generate keyframes along the trajectory"]
+        KF --> CACHE["Append keyframes to cache as clean blocks"]
+        CACHE --> SEG["Fill segments between keyframes in parallel"]
+        SEG --> OUT["Output views"]
+        OUT --> DENS{"Need 3D?"}
+        DENS -- no --> DONE["Rendered video / views"]
+        DENS -- yes --> SPL["Atlas-3D: depth + splats from input + generated views"]
+    end
+
+    subgraph Denoise["Denoising one block"]
+        N0["Noise, t = 1"] --> PRED["Predict clean block x-hat given clean context"]
+        PRED --> VEL["Velocity = (z_t - x-hat) / t"]
+        VEL --> STEP["Euler step toward t = 0"]
+        STEP -- "8 steps" --> PRED
+        STEP --> CLEAN["Clean block, t = 0"]
+    end
+
+    A14 -.-> Infer
+    KF -.-> Denoise
+    SEG -.-> Denoise
+```
+
 ### Algorithm
 
 ```python
@@ -142,6 +184,61 @@ def rice_attention_scores(queries, keys, token_poses, is_posed):
   - Custom block-sparse attention and MXFP8 GEMM kernels
   - Sequence packing across resolutions
 - Non-pinhole cameras are kept native (Kannala–Brandt, Brown–Conrady) instead of being undistorted
+
+### Architecture diagram
+
+The depth of the stack, the layer width and the head count are in Appendix A.1, which I haven't read, so the diagram leaves them out.
+
+```mermaid
+flowchart TD
+    subgraph Inputs["Input blocks, in sequence order"]
+        TXT["Text prompt"] --> QW["Qwen3-4B-FP8 text encoder"]
+        ANC["Scale anchors: pixel position + pose + log z-depth"] --> AE["Anchor embedding"]
+        IMG["Views: image or depth map, pose, timestamp"] --> VAE["FLUX.2 VAE encoder"]
+        VAE --> PATCH["Patchify latents"]
+    end
+
+    QW --> SEQ["Token sequence: text first, then anchors and views; up to 460K tokens"]
+    AE --> SEQ
+    PATCH --> SEQ
+    NOISY["Noisy output block z_t + noise level t"] --> SEQ
+
+    SEQ --> STACK
+
+    subgraph STACK["Transformer stack: dense single-stream blocks, muP"]
+        direction TB
+        L1["Global layers: block-causal attention over own block + all earlier blocks"]
+        L2["Every other layer: local attention within own block only"]
+        L1 --> L2
+        L2 -- "repeat" --> L1
+    end
+
+    subgraph ATT["Inside each block: parallel attention + SwiGLU MLP"]
+        direction TB
+        Q["Q, K, V with GQA"] --> SPLIT["Split 128 channels per head"]
+        SPLIT --> ROPE["108 channels: RoPE on timestamp + patch offset from view center"]
+        SPLIT --> RICE["20 channels: RICE, Q by inverse pose, K by pose; unposed K by reflection"]
+        ROPE --> SCORE["Scores depend only on relative pose and time"]
+        RICE --> SCORE
+    end
+
+    STACK -.-> ATT
+
+    STACK --> XHAT["Predicted clean latent x-hat"]
+    XHAT --> DEC["FLUX.2 VAE decoder"]
+    DEC --> RGB["Output view"]
+
+    STACK --> H3D
+
+    subgraph H3D["Atlas-3D heads, post-training only"]
+        DH["Light dense head: log-depth in one step"] --> UNP["Unproject to 3D points"]
+        GB["Gaussian branch: color, opacity, scale, rotation, position offset"]
+        UNP --> GS["Per-pixel Gaussian splats"]
+        GB --> GS
+    end
+```
+
+- Where exactly the 3D heads attach in the stack is not specified in the text I read
 
 ## How is this paper novel?
 
