@@ -249,98 +249,73 @@ flowchart TD
 
 ## List of experiments
 
-| Orbia (generation, higher is better) | Cam Ctrl | Vis Qual | Input Pres | Content Pers | 3D Cons | Temp Stab | Overall |
-|---|---|---|---|---|---|---|---|
-| Seedance2.5 (text) | 43.2 | 77.0 | 72.8 | 67.7 | 72.5 | 80.4 | 67.4 |
-| Genie3 (action) | 55.3 | 74.4 | 61.0 | 54.4 | 61.3 | 83.2 | 66.7 |
-| Lyra2 (camera) | 81.6 | 71.3 | 68.9 | 70.2 | 65.4 | 82.3 | 75.1 |
-| WorldCrafter-Fast (camera) | 85.8 | 73.3 | 78.2 | 84.8 | 74.7 | 86.8 | 80.9 |
-| **Atlas** | **93.3** | 77.0 | **83.6** | **90.9** | 75.3 | **91.1** | **85.8** |
-
-- Orbia has 480 short cases (357 frames) and 240 long cases (961 frames) at 1280×720. Each case has one image, a prompt and a camera path.
-- Text-conditioned video models still win on visual quality (Cosmos3-Super 79.0) and 3D consistency (79.2)
-
-| Multiview depth, AbsRel ×10⁻³ ↓ | DTU | ETH3D | KITTI | NRGBD | 7-Scenes | T&T | ScanNet | Avg |
-|---|---|---|---|---|---|---|---|---|
-| VGGT-Ω 1B (no GT pose) | 11.7 | 17.0 | 83.3 | 13.3 | 59.5 | 52.5 | 30.3 | 38.2 |
-| π³ (no GT pose) | 16.2 | 25.4 | 74.8 | 17.5 | 44.4 | 54.1 | 17.4 | 35.7 |
-| Atlas-3D (VGGT-Ω poses) | 11.4 | 14.0 | 77.3 | 10.7 | 49.0 | 48.4 | 26.1 | 33.8 |
-| DA3 (GT pose) | 11.9 | 23.8 | 93.3 | 11.3 | 50.8 | 58.7 | 29.0 | 39.8 |
-| π³X (GT pose) | 11.1 | 18.7 | 60.2 | 13.3 | 39.3 | 45.7 | 15.7 | 29.1 |
-| **Atlas-3D (GT pose)** | **8.90** | **8.60** | **56.6** | **7.73** | **38.5** | **42.9** | **14.9** | **25.5** |
-
-| Splat reconstruction (avg of 6 datasets) | N=4 LPIPS | N=8 LPIPS | N=16 LPIPS | Avg LPIPS | Avg DISTS |
-|---|---|---|---|---|---|
-| tttLRM | .551 | .413 | .310 | .435 | .196 |
-| WorldMirror 2.0 | .381 | .351 | .314 | .354 | .123 |
-| InfiniSplat v2 | .344 | .321 | .292 | .321 | .110 |
-| **Atlas-3D** | .324 | .291 | .255 | .293 | .105 |
-| Atlas-3D + 2× densification | .313 | .285 | .247 | .284 | .0987 |
-| Atlas rendered views (no Gaussians) | .216 | .186 | .159 | .188 | .0599 |
-
-- **Reconstruction (Mip-NeRF 360, DL3DV-140, 2–128 views):** Atlas beats the best diffusion methods with few views and matches the best per-scene optimization at 128 views. The numbers are in a figure.
-- **Dynamic scenes:** Atlas is best on all four benchmarks:
-
-  | Benchmark | Metric | Atlas | Best prior |
-  |---|---|---|---|
-  | Cam×Time | LPIPS | .189 | .256 (MoVieS) |
-  | NVDynScene | LPIPS | .236 | .406 (Shape of Motion) |
-  | DyCheck | MIND | 16.2 | 25.4 (Vista4D) |
-  | AnyViewBench | MIND | 36.4 | 36.8 (Vista4D) |
+- **Reconstruction across view density**
+  - **Question:** does one model keep improving from sparse to dense inputs?
+  - **Setup:** Mip-NeRF 360 and DL3DV-140, sweeping from 2 to 128 input views. Every eighth frame is held out for testing, and the input sets are nested.
+  - **Metrics:** PSNR and LPIPS on the held-out views
+  - **Compared with:** per-scene optimization (3DGS-MCMC, Mip-Splatting, Zip-NeRF), feed-forward regression (ReSplat, LaCT, tttLRM, LagerNVS) and diffusion NVS (SEVA, GenRec, FrameCrafter, RoGe)
+- **World generation from one image**
+  - **Question:** how well does it follow a camera path while staying faithful and consistent over long videos?
+  - **Setup:** the Orbia benchmark, with short and long cases. Each case has one image, a text prompt and a camera trajectory, at 1280×720. Atlas uses one hierarchical rollout with scale anchors from MoGe-2.
+  - **Metrics:** camera control, visual quality, input preservation, content persistence, 3D consistency, temporal stability, and an overall score
+  - **Compared with:**
+    - Text-conditioned video models (Seedance, Kling, Cosmos, HunyuanVideo)
+    - Action-conditioned world models (Genie3, HappyOyster)
+    - Camera-conditioned models (GEN3C, Lyra2, WorldCrafter, LingBot-World)
+- **Multiview depth (Atlas-3D)**
+  - **Question:** is NVS pretraining a good backbone for geometry?
+  - **Setup:** DTU, ETH3D, KITTI, NRGBD, 7-Scenes, Tanks and Temples and ScanNet, with and without ground-truth poses, aligned with one median scale per scene
+  - **Metric:** AbsRel
+  - **Compared with:** VGGT-Ω, π³ and π³X, DA3, MapAnything
+- **Gaussian splat reconstruction (Atlas-3D)**
+  - **Question:** how good are splats predicted in one feed-forward pass?
+  - **Setup:** six datasets with 4, 8 or 16 input views and four held-out views. Run with and without generative densification, and against Atlas's own rendered views as a reference.
+  - **Metrics:** LPIPS and DISTS
+  - **Compared with:** tttLRM, DA3-GS, WorldMirror 2.0, SplatAnything, InfiniSplat v2
+- **Dynamic scenes**
+  - **Question:** does the timestamp handling carry over to moving scenes?
+  - **Reconstruction setup:** Cam×Time and NVDynScene (high covisibility), scored with LPIPS
+  - **Generation setup:** DyCheck and AnyViewBench (low covisibility), scored with MIND
+  - **Compared with:**
+    - 4D reconstruction methods (MoSca, Shape of Motion, MoVieS, 4DGT)
+    - Warp-then-generate methods (GEN3C, Vista4D, Holo4D)
+    - Direct generation methods (AnyView, ReDirector, SpaceTimePilot)
+- **Sample diversity**
+  - **Question:** do samples agree where the inputs constrain the view, and diverge where they don't?
+  - **How:** qualitative comparison of samples
+- **Pretraining scaling**
+  - **Question:** how does quality change over the pretraining schedule, compared with prior methods?
 
 ### Ablation Studies
 
-All ablations use undistilled 5B models.
+All on undistilled 5B models with fixed training budgets.
 
-- **Autoregressive training** (LPIPS / MIND, 2–16 input views):
-
-  | Variant | LPIPS | MIND |
-  |---|---|---|
-  | Bidirectional joint denoising | .280 | 5.51 |
-  | Diffusion forcing | .319 | 6.83 |
-  | Bidirectional → TF | .298 | 5.47 |
-  | Teacher forcing (Atlas) | .311 | 5.84 |
-
-  - Bidirectional is the upper bound but has no KV cache
-  - Teacher forcing beats diffusion forcing at matched FLOPs
-  - Bidirectional pretraining followed by TF is slightly better than TF alone, but adds a training stage
-- **Long rollouts** (MIND, 32 inputs, Zip-NeRF scenes with 958–1842 output views):
-
-  | Scene | SEVA | Sequential | Hierarchical |
-  |---|---|---|---|
-  | NYC | 23.4 | 6.6 | **5.2** |
-  | Berlin | 20.6 | 7.1 | **3.6** |
-  | Alameda | 24.2 | 12.8 | **4.7** |
-  | London | 31.1 | 15.9 | **7.7** |
-- **Camera encodings** (rotation error ° / translation error / LPIPS):
-
-  | Encoding | Rot (°) | Trans | LPIPS |
-  |---|---|---|---|
-  | **RICE** | 6.29 | .0125 | .391 |
-  | PRoPE | 9.09 | .0219 | .416 |
-  | Plücker raymap | 11.6 | .0274 | .463 |
-  | MeRoPE | 10.6 | .0159 | .406 |
-
-  - MeRoPE can't use FA4
-  - Dropping camera guidance and the v-transform raises RICE's numbers to 10.4 / .0190 / .432
-- **Scale anchors:** with one input view, anchors cut translation error from 1.00 to .247 and scale error from .788 to .0682 on DL3DV. With four views they barely matter.
-- **Pretraining for depth** (5B Atlas-3D):
-
-  | Pretraining | AbsRel |
-  |---|---|
-  | From scratch | .136 |
-  | T2I | .0877 |
-  | T2I + NVS | **.0630** |
-- **Data sampling** (LPIPS): sequential unposed frames .551 → + poses .373 → + covisibility sampling .352 → + frame shuffling .330
-- **Data:** adding web-scale video to T2I init improves LPIPS from .335 to .314
+- **Autoregressive training scheme:** bidirectional joint denoising vs diffusion forcing vs teacher forcing vs bidirectional-then-TF
+  - Data: Mip-NeRF 360 and DL3DV, 2–16 input views
+  - Metrics: LPIPS and MIND
+- **Rollout order:** sequential sliding window vs hierarchical keyframes-first, against SEVA
+  - Data: densified DL3DV trajectories of up to 2048 views (LPIPS), and large Zip-NeRF city scenes with about 1000–1800 output views (MIND)
+- **Camera encoding:** RICE vs eleven alternatives, including raymaps, Plücker rays, GTA, PRoPE, UCPE, RayRoPE and MeRoPE
+  - Variants: with and without camera guidance and the v-transform
+  - Measured by camera accuracy (rotation and translation error against VGGT-Ω poses) and LPIPS
+- **Scale anchors:** with vs without, for one and four input views
+  - Data: DL3DV and Mip-NeRF 360
+  - Measured by translation error, scale error and LPIPS
+- **Pretraining for depth:** from scratch vs T2I init vs T2I + NVS
+  - Measured by AbsRel, δ<1.15 and AUC@30%
+- **Data sampling:** cumulative additions on fixed data, measured by LPIPS
+  - Sequential unposed frames
+  - Adding poses
+  - Adding random crops
+  - Adding covisibility sampling
+  - Adding frame shuffling
+- **Training data:** no init vs T2I init vs T2I + web-scale video, measured by LPIPS
 
 ### Efficiency analysis
 
-- Teacher forcing costs about 1.89× the FLOPs of a diffusion-forcing sample, because of the double-length sequence, but wins at matched FLOPs
-- Block-causal attention allows KV caching. A bidirectional model must re-run the whole sequence.
-- Local attention in every other layer makes the 460K-token context affordable
-- MeRoPE (per-query key transforms) trains 11× slower than RICE naively, and still 2.5× slower with a custom fused kernel
-- 8-step distillation is used for all headline results
+- FLOPs per sample of teacher forcing vs diffusion forcing and bidirectional training, and quality at matched FLOPs
+- Training speed of RICE vs MeRoPE, which cannot use black-box attention kernels, with and without a custom fused kernel
+- KV caching enabled by block-causal attention, and local attention in every other layer for the long context
 
 ## Preliminaries
 
