@@ -29,37 +29,6 @@
 5. **Path expansion:** multiply out the product of layers into a sum of end-to-end token-to-logit paths
 6. Read behaviour directly from the weight matrices of each path
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Attention-only transformer: no MLPs, biases or layer norm"] --> B["Residual stream as a shared linear channel"]
-    B --> C["Split each head into QK (where to look) and OV (what to move)"]
-    C --> D["Path expansion: sum of token-to-logit paths"]
-    D --> E["Zero layers: direct path only"]
-    D --> F["One layer: direct path plus one path per head"]
-    D --> G["Two layers: heads can compose through Q, K or V"]
-    F --> H["Read skip-trigrams and copying from the weights"]
-    G --> I["Measure composition between head weights"]
-    I --> J["Find induction heads"]
-    J --> K["Test them on repeated random tokens"]
-```
-
-### Architecture diagram (the two-layer induction circuit)
-
-```mermaid
-flowchart LR
-    T["Token embeddings"] --> P["Previous-token head (layer 1)"]
-    T --> Q["Query of induction head (layer 2)"]
-    P -->|"K-composition"| K["Key of induction head"]
-    Q --> A["Attention: where to look"]
-    K --> A
-    A --> O["OV circuit copies the attended token"]
-    T --> O
-    O --> L["Logits"]
-    T -->|"direct path: bigrams"| L
-```
-
 ### Algorithm (marginal effect of n-th order virtual-head terms)
 
 ```python
@@ -115,19 +84,6 @@ def marginal_loss_by_composition_order(model, tokens, max_order):
   - Do their QK and OV circuits have the signature the theory predicts (positive eigenvalues)?
 
 ### Why the results come out this way
-
-```mermaid
-flowchart LR
-    A["Zero layers: nothing moves between positions"] --> B["Only bigram statistics"]
-    C["One attention layer"] --> D["QK picks a source, OV boosts outputs"]
-    D --> E["Skip-trigrams, often copying"]
-    D --> F["Bugs: no true three-way interaction"]
-    G["Two attention layers"] --> H["Previous-token head feeds later keys"]
-    H --> I["Key now describes the token before"]
-    I --> J["Induction heads continue repeats"]
-    G --> K["Little V-composition learned"]
-    K --> L["Virtual heads add little"]
-```
 
 - **Zero-layer models can only learn bigrams**: no information moves between positions, so the best they can do is approximate which token follows the current one. (authors' explanation)
 - **One-layer models act as skip-trigram tables, much of it copying**: a head picks an earlier source token and raises likely outputs; the QK circuit only attends where copying that token would be plausible. (authors' explanation, from expanded weights)

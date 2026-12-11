@@ -29,20 +29,6 @@
 5. Rescale the model by a fictitious temperature and compute heat capacity
 6. Challenge the result with alternative explanations
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Spike patterns of N retinal cells"] --> B["Energy of pattern = minus log probability"]
-    B --> C["Direct count of patterns below each energy"]
-    A --> D["Fit K-pairwise model"]
-    D --> E["Model density of states and heat capacity"]
-    C --> F["Entropy vs energy per neuron as N grows"]
-    E --> F
-    F --> G["Near unit slope: signature of criticality"]
-    G --> H["Controls: data amount, correlation strength, stimulus"]
-```
-
 ### Algorithm
 
 ```python
@@ -99,20 +85,6 @@ def correlation_rescaled_model(strength):
 - **Shuffled surrogate:** probability of silence when each cell's movie repeats are permuted independently
 
 ### Why the results come out this way
-
-```mermaid
-flowchart TD
-    A["Spikes are sparse"] --> B["More spikes means less probable pattern"]
-    C["More ways to arrange more spikes"] --> D["Trade-off between rarity and number"]
-    B --> D
-    E["Correlations at the measured strength"] --> F["Trade-off nearly balances"]
-    D --> F
-    F --> G["No single typical probability"]
-    G --> H["Large variance of log probability"]
-    H --> I["Heat capacity peak near temperature 1"]
-    J["Weaker or stronger correlations"] --> K["Balance breaks"]
-    L["Adaptation (hypothesis)"] -.-> E
-```
 
 - **Entropy approaches energy as groups grow.** The biological cause is not established. The authors suggest that anatomy and adaptation tune correlation strength to this point (authors' explanation, offered as a prediction to test)
 - **The heat capacity peak sharpens and moves toward the real network's temperature.** Why: this restates the balance, since heat capacity is the variance of log-probability (authors' explanation)

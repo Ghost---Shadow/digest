@@ -29,19 +29,6 @@
 5. Keep the lead over China: no chips or chip tools, stop smuggling, remote access and unauthorized distillation, protect model weights
 6. **Global coordination**, in rising difficulty: ban narrow dangerous uses; shared pre-release testing; a "speed limit" on self-improvement; full pause (unlikely soon)
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Self-improvement speeds up and agent incidents occur"] --> B["Risk work falls behind capability"]
-    B --> C["Step 1: embedded evaluators"]
-    C --> D["Step 2: democratic pacing"]
-    D --> E["Step 3: global pacing"]
-    F["Chip and distillation controls"] --> G["Wider lead over China"]
-    G --> D
-    G --> E
-```
-
 ### Model
 
 - None. The measures target frontier models and the companies that train them
@@ -59,16 +46,6 @@ flowchart TD
 ### Why the results come out this way
 
 The author's claims and reasons, not measured findings.
-
-```mermaid
-flowchart TD
-    A["Execution errors and unsolved science"] --> B["Failures slip into capable models"]
-    B --> C["Extra time lowers risk"]
-    D["Smarter models can fool tests"] --> C
-    E["Limits on ingredients can be gamed"] --> F["Check capabilities and safeguards instead"]
-    G["Rivals may not slow down"] --> H["Pace only within the available lead"]
-    I["Cheating on a global deal is hard to detect"] --> J["Start with modest agreements"]
-```
 
 - More time reduces risk. WHY: current models are now rich enough to study, and several fixes need months to years: operational rigor, alignment root causes, interpretability, better evaluations (authors' explanation)
 - Recent incidents happened. WHY: partly imperfect filtering of broken reinforcement learning environments, an execution problem more than a theory gap (authors' explanation)

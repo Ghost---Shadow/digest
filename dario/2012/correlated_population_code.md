@@ -28,21 +28,6 @@
 4. Compare decoders by false-alarm rate with cross-validation
 5. Pool cells across retinas to reach large populations; compare simultaneous with shuffled trials to isolate noise correlation
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Flashed shapes"] --> B["Ganglion cell responses"]
-    B --> C["Response code: binary, counts, bins, latency"]
-    C --> D["Independent linear decoder"]
-    C --> E["Mixture decoder keeps signal correlation"]
-    C --> F["Pairwise maximum entropy decoder"]
-    D --> G["False alarms at fixed hit rate"]
-    E --> G
-    F --> G
-    G --> H["Vary population size and distracter count"]
-```
-
 ### Algorithm
 
 ```python
@@ -104,19 +89,6 @@ for target in shapes:
 - **Other readouts:** optimal linear classifier, tempotron (a spike-timing linear readout), maximum entropy decoder
 
 ### Why the results come out this way
-
-```mermaid
-flowchart TD
-    A["Cells share stimulus drive"] --> B["Signal correlation"]
-    B --> C["Cell pairs grow much faster than cells"]
-    C --> D["Correlation negligible in small groups, large in big ones"]
-    B --> E["Flat boundary cannot separate target from distracters"]
-    E --> F["Linear decoders level off"]
-    E --> G["Curved boundary of mixture decoder succeeds"]
-    H["First spike latency"] --> I["Gain realised mainly by nonlinear readout"]
-    G --> I
-    J["Latencies assumed independent"] --> K["Max entropy decoder trails mixture"]
-```
 
 - **Total spike count discriminates poorly.** Why: the shapes share area and contrast, so identity lies in which cells fire (authors' explanation)
 - **Linear and nonlinear decoders match in small groups but not large ones.** Why: pairs, and so total correlation, grow faster than the number of cells (authors' explanation; population size sweep)

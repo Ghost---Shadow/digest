@@ -27,18 +27,6 @@
 4. Fit maximum entropy models to the population activity at larger scales than before
 5. Present early work on a modified patch clamp electrode for intracellular recording at network scale
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Denser, improved electrode array"] --> B["Spikes from nearly all cells in a retinal patch"]
-    B --> C["New spike sorting: one train per cell"]
-    C --> D["Cell labeling checks coverage"]
-    C --> E["Fit maximum entropy models of joint activity"]
-    E --> F["Compare Ising with newer models, look for criticality"]
-    A --> G["Separate strand: scalable intracellular recording"]
-```
-
 ### Equations
 
 - Not in the abstract. For reference, the standard pairwise (Ising) maximum entropy model is `P(pattern) proportional to exp(sum(field_i * spike_i) + sum(coupling_ij * spike_i * spike_j))`
@@ -63,14 +51,6 @@ flowchart TD
 - **Intracellular device:** early development of a customised patch clamp electrode
 
 ### Why the results come out this way
-
-```mermaid
-flowchart LR
-    A["Improved array plus new sorting"] --> B["Near-complete population observed"]
-    B --> C["Models tested at larger scale"]
-    C --> D["MaxEnt models work well, newer ones beat Ising"]
-    C --> E["Preliminary signs of critical behavior"]
-```
 
 - **Nearly all cells are captured.** Because of the improved array together with the new sorting method, verified by labeling (authors' explanation)
 - **Maximum entropy models perform well, and newer ones better than Ising.** The abstract gives no reason; presumably the newer models add statistics that pairwise correlations miss (my reading)

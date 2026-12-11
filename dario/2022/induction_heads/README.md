@@ -40,8 +40,6 @@ $$
 - $P$: Pairs where $s$ holds a token that followed an earlier copy of the token at $t$.
 - The copying score measures how much of the head's logit increase goes to the attended token, scaled to $[-1, 1]$.
 
-![Attention goes back to the token that followed the current token last time, and that token is copied](induction_head_behavior.png)
-
 ### Smeared Key
 
 $$
@@ -59,8 +57,6 @@ $$
 
 - The piece of the query-key circuit built from the current token directly ($\text{Id}$) and a key written by an earlier previous-token head ($h_{\text{prev}}$).
 - $W$ has positive eigenvalues, which means "match the same token". So the head compares the current token with the token **before** each earlier position.
-
-![A previous-token head writes into the key, so the induction head can match on what came before a position](key_shifting_circuit.png)
 
 ## Training Flow
 
@@ -104,8 +100,6 @@ There is no deployment step. Every snapshot is analyzed.
 1. Run each snapshot on the same 10,000 examples and record the loss of every token.
 2. Compute the in-context learning score. Take one fixed token per example and project these loss vectors with PCA.
 
-   ![One token loss per example forms a vector per snapshot, and PCA puts all snapshots in one plane](per_token_loss_pca_method.png)
-
 3. Score every head on repeated random tokens (prefix matching and copying).
 4. In small models, remove one head at a time and measure again.
 5. Line all of these up against training time.
@@ -147,31 +141,19 @@ def analyze_snapshot(model, fixed_examples, random_tokens):
    - **Why one-layer models show no jump:** matching on the previous token needs one head feeding another, so at least two layers. (authors' explanation)
    - **Why this is not proof:** the model may simply learn to compose layers then, which would cause both. (authors' explanation)
 
-   ![In-context learning improves abruptly in models with more than one layer](in_context_learning_jump.png)
-
-   ![Induction heads form in the same window, and never in the one-layer model](heads_form_in_phase_change.png)
-
 2. **What the model got better and worse at:** per-token loss on the opening of Harry Potter, before and after the window.
    - **Why repeats get easier and broken repeats harder:** the model now predicts that a sequence will continue as it did last time. (authors' explanation)
 
-   ![Repeated phrases become more predictable, and familiar words followed by something new less so](repeated_text_per_token_change.png)
-
 3. **Smeared keys vs vanilla** (Argument 2): if induction is made easier to express, does in-context learning move too?
    - **Why it does:** the key already holds the previous token, so no second head has to be learned first. (authors' explanation, tested by an architecture change)
-
-   ![Smeared keys give the one-layer model a phase change and make the two-layer one happen earlier](smeared_keys_shift_phase_change.png)
 
 4. **Ablations** (Argument 3): in small models, how does removing each head change the in-context learning score and the before/after change in per-token loss?
    - **Why the loss of in-context learning points at induction heads:** the heads it depends on are the ones that score as induction heads. (ablation)
    - **Why the case is stronger without MLPs:** in-context learning is then nearly a sum over heads, while MLPs can interact with them. (authors' explanation)
    - **Why removing some other heads seems to help:** some tokens can be predicted either way, so damaging ordinary prediction leaves more for the context to explain. (authors' explanation)
 
-   ![Heads that contribute to in-context learning are induction heads, and they appear during the window](ablation_in_context_learning.png)
-
 5. **Generality** (Argument 4): do heads in the 40-layer model that copy random tokens also do translation (English, French, German) and template matching? Measured with attention patterns, logit attribution, copying and prefix matching scores.
    - **Why one head could do both:** it may match and copy on more abstract features built by earlier layers. Not reverse engineered. (authors' explanation)
-
-   ![A copying head also attends to the matching word across three languages](translation_head_attention.png)
 
 6. **Mechanism** (Argument 5): do the weights of small attention-only models explain the behaviour? The head scores are also checked against measures computed from the weights.
    - **Why the circuit works:** the output-value part copies the attended token, and the query-key part uses what an earlier head wrote to find the right position. (authors' explanation)
@@ -181,8 +163,6 @@ def analyze_snapshot(model, fixed_examples, random_tokens):
 
 8. **Score sensitivity** (section "Unexplained Curiosities"): does model size change the in-context learning score if other token positions are used, and where in the context do large models gain over small ones?
    - **Why the score barely depends on size:** large models take most of their advantage from the first few tokens. Why the later gain is so similar is left open. (authors' explanation, partial)
-
-   ![Large models pull ahead very early in the context, after which the gap stays roughly fixed](large_model_advantage_early.png)
 
 ## Proofs
 

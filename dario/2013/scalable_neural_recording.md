@@ -27,23 +27,6 @@
 5. Treat embedded chips separately: how to power them and how to get data out
 6. Suggest ways around each assumption
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Target: all mouse neurons at 1 kHz"] --> B["Limits: resolution and data rate, heat, volume"]
-    B --> C["Electrical recording"]
-    B --> D["Optical recording"]
-    B --> E["MRI"]
-    B --> F["Molecular recording"]
-    B --> G["Embedded electronics"]
-    C --> C1["Bottleneck: too much sharing per electrode"]
-    D --> D1["Bottleneck: light scattering and heating"]
-    E --> E1["Bottleneck: water relaxation and diffusion"]
-    F --> F1["Bottleneck: random enzyme timing"]
-    G --> G1["Bottleneck: power per bit and data link"]
-```
-
 ### Algorithm
 
 ```python
@@ -101,18 +84,6 @@ All are analytical estimates, not lab experiments.
 
 ### Why the results come out this way
 
-```mermaid
-flowchart TD
-    A["Voltage falls off exponentially with distance"] --> B["Each electrode must separate many faint, similar spikes"]
-    B --> C["One voltage trace lacks information capacity, so many electrodes are needed"]
-    D["Brain tissue scatters visible light"] --> E["Deep signals mix, so infrared multi-photon pulses are used"]
-    E --> F["A strong pulse per neuron per frame overheats the brain"]
-    G["Water spins relax slowly and water diffuses"] --> H["MRI is slow and blurry"]
-    I["Polymerases step at random"] --> J["Copies drift out of phase, so spike timing is lost"]
-    K["Radio waves are long and narrow-band"] --> L["Needs too much power and cannot be split into channels"]
-    M["Infrared scatters, ultrasound is short-wave"] --> N["Many independent links are possible"]
-```
-
 All reasons below are the authors' physical arguments; nothing is tested by ablation.
 
 - **Electrodes fall short.** Faint distant spikes, similar waveform shapes and changing noise make sorting the limit (authors' explanation)
@@ -124,18 +95,6 @@ All reasons below are the authors' physical arguments; nothing is tested by abla
 - **Molecular recording is feasible only at slower timescales for now.** Random stepping de-phases the copies; synchronisation or time-stamps would be needed (authors' explanation, from related modelling by Glaser et al.)
 - **Embedded electronics use too much power.** Real transistors switch far above the physical minimum, leakage limits voltage lowering, and quieter amplifiers need more current (authors' explanation)
 - **Radio loses to infrared and ultrasound.** Limited bandwidth forces power up, and antennas closer than a wavelength are not independent (authors' explanation)
-
-![Recording range and electrode count versus signal-to-noise](figures/scalable_neural_recording_fig3.png)
-
-Better signal-to-noise extends range only slowly, while each electrode inherits many more neurons to sort. Figure 3 from Marblestone et al., CC BY, [source](https://www.frontiersin.org/journals/computational-neuroscience/articles/10.3389/fncom.2013.00137/full).
-
-![Energy per bit of current devices against the physical limits](figures/scalable_neural_recording_fig4.png)
-
-The gap is in the devices, not in physics: current transmission and amplification sit far above the Landauer limit. Figure 4 from Marblestone et al., CC BY, [source](https://www.frontiersin.org/journals/computational-neuroscience/articles/10.3389/fncom.2013.00137/full).
-
-![Transmission power versus wavelength](figures/scalable_neural_recording_fig5.png)
-
-Penetration depth, bandwidth and noise trade off, which rules out some wavelength bands for one shared channel. Figure 5 from Marblestone et al., CC BY, [source](https://www.frontiersin.org/journals/computational-neuroscience/articles/10.3389/fncom.2013.00137/full).
 
 ### Ablation Studies
 

@@ -32,23 +32,6 @@
 - A single debate follows one path through a huge tree of arguments; strong opponents choose the path, so a short debate carries evidence about the whole tree
 - Human time can be saved by training a model to predict the judge
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Question"] --> B["Agent A states an answer"]
-    A --> C["Agent B states an answer"]
-    B --> D["Agents alternate short statements and point out flaws"]
-    C --> D
-    D --> E["Limited judge picks the winner"]
-    E --> F["Zero-sum reward"]
-    F --> G["Self-play training of both agents"]
-    G --> B
-    G --> C
-```
-
-- In the paper: [Figure 1](https://arxiv.org/abs/1805.00899) compares the tree of debates with the tree of Go moves, and Figure 2 shows the MNIST game (arXiv non-exclusive licence, so not copied)
-
 ### Algorithm
 
 The MNIST experiment: debaters see the digit, the judge sees only a few revealed pixels.
@@ -104,17 +87,6 @@ def honest_win_rate(image, true_label):
 - **Informal human games:** cat vs dog image debate with one revealed pixel per debater; formal tests left to future work
 
 ### Why the results come out this way
-
-```mermaid
-flowchart TD
-    A["Judge sees only a few pixels"] --> B["Random pixels are often uninformative"]
-    C["Two opposed debaters choose the pixels"] --> D["Honest side can pick pixels that refute the lie"]
-    D --> E["Judge is right more often than with random pixels"]
-    F["Liar must commit to one lie first"] --> G["Cannot switch story as pixels are revealed"]
-    G --> H["Honest player wins more often"]
-    I["Only nonzero pixels can be revealed"] --> J["Honest side cannot show a blank area"]
-    J --> K["Lies claiming 8 or 9 succeed more"]
-```
 
 - **Debated pixels make the judge more accurate than random pixels.** Why: each side picks evidence that serves it, and the truth is easier to support than a lie is (authors' explanation; compared with the random-pixel judge)
 - **Precommit helps the honest side a lot.** Why: without it the liar wins on any wrong guess and can use a different lie in each part of the game tree. Declaring the claim first shrinks the arguments that must be covered (authors' explanation; ablation)

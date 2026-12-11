@@ -28,26 +28,6 @@
 4. Benchmark against 20 m/z (negative control) and 10 m/z (target to match) on a dilution series
 5. Apply to the yeast proteasome under rapamycin
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Cycle 1: 20 windows, 20 m/z wide"] --> C["Alternate cycles"]
-    B["Cycle 2: same windows shifted by 10 m/z"] --> C
-    C --> D["Fragment appears in a pattern across scans"]
-    D --> E["Linear system: scans by 10 m/z regions"]
-    E --> F["Non-negative least squares"]
-    F --> G["Intensity per 10 m/z region"]
-    G --> H["Cleaner chromatograms"]
-    H --> I["Peptide detection and quantification"]
-```
-
-![Overlapping window schemes](figures/overlapping_windows_dia_fig1.png)
-
-An interfering precursor (dashed) looks like a normal peak with fixed wide windows, but turns spiky when alternate cycles are shifted, because only every other scan catches it.
-
-Figure 1 from Amodei et al. 2019, [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/), cropped, [source](https://doi.org/10.1007/s13361-018-2122-8)
-
 ### Algorithm
 
 ```python
@@ -101,24 +81,6 @@ The paper solves all fragments together as a matrix equation and uses extra shor
 - **Biology:** change in proteasome-related proteins under rapamycin, overlap DIA vs DDA
 
 ### Why the results come out this way
-
-```mermaid
-flowchart LR
-    A["Alternate cycles offset by half a window"] --> B["Each half has its own on-off pattern"]
-    B --> C["Wrong-half signal assigned elsewhere"]
-    C --> D["Fewer interfering peaks"]
-    D --> E["Better detection and lower quantification limit than 20 m/z"]
-    F["All ions of the 20 m/z window still collected"] --> G["Dynamic range unchanged"]
-    H["Intensity changes between scans"] --> I["Residual interference"]
-    G --> J["Slightly short of true 10 m/z windows"]
-    I --> J
-```
-
-![Interference removed by demultiplexing](figures/overlapping_windows_dia_fig3.png)
-
-Same peptide: 10 m/z is clean (a), 20 m/z has an interfering green fragment (b), overlap alone makes it spiky (c), demultiplexing removes it (d).
-
-Figure 3 (panels a-d) from Amodei et al. 2019, [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/), cropped, [source](https://doi.org/10.1007/s13361-018-2122-8)
 
 - **Selectivity better than 20 m/z, similar to 10 m/z.** Why: demultiplexing removes signal that came from the other half of the window `(authors' explanation)`, shown by the chromatograms above
 - **More peptides detected and lower quantification limits than 20 m/z.** Why: spurious peaks and chemical noise are gone, so weak peptides rise above interference `(authors' explanation)`

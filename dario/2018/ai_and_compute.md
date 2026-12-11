@@ -20,19 +20,6 @@
 
 ## How does it solve it?
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Pick notable results with enough detail"] --> B["Estimate training compute: count operations or GPU time"]
-    B --> C["Plot against publication date"]
-    C --> D["Fit doubling time, compare with Moore's Law"]
-    D --> E["Ask whether it can continue: chips, parallelism, money"]
-    E --> F["Conclusion: start safety and misuse work now"]
-```
-
-- In the post: the chart "AlexNet to AlphaGo Zero" plots training compute against date ([link](https://openai.com/index/ai-and-compute/)); not copied, the page states no open licence
-
 ### Argument
 
 1. Pick well-known results that used a lot of compute for their time and gave enough detail to estimate it
@@ -70,15 +57,6 @@ flowchart TD
 - **Historical extension:** the same measurement from 1959, grouped by domain, with error bars
 
 ### Why the results come out this way
-
-```mermaid
-flowchart TD
-    A["Ways found to run more chips in parallel"] --> D["Much more compute per training run"]
-    B["Willingness to pay"] --> D
-    C["AI-specific hardware"] --> D
-    D --> E["Compute grows far faster than chip performance"]
-    F["Limited usable compute and spend before 2012"] --> G["Growth tracked Moore's Law"]
-```
 
 - **Much faster growth after 2012:** mainly researchers using more chips in parallel (huge batches, architecture search, expert iteration, faster interconnects) and paying for it; custom hardware helped partly (authors' explanation)
 - **Smaller runs in 2014-2016:** data parallelism gave diminishing returns, so bigger runs had little value (authors' explanation)

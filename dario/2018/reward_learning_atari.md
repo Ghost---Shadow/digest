@@ -30,21 +30,6 @@
 5. Train the reward model, then pretrain the agent again on demonstrations with predicted rewards
 6. Loop: train the agent on predicted reward, collect more comparisons, update the reward model
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Expert demonstrations"] --> B["Pretrain agent by imitation"]
-    B --> C["Agent plays, cut into short clips"]
-    C --> D["Annotator compares clip pairs"]
-    A --> E["Auto-labels: demo clip beats agent clip"]
-    D --> F["Train CNN reward model"]
-    E --> F
-    F --> G["Agent trains with DQfD on predicted reward"]
-    A --> G
-    G --> C
-```
-
 ### Algorithm
 
 ```python
@@ -107,20 +92,6 @@ def preference_loss(reward_model, clip_a, clip_b, label):
 
 ### Why the results come out this way
 
-```mermaid
-flowchart TD
-    A["Demonstrations show consistent routes"] --> B["Agent reaches informative states"]
-    B --> C["Preferences have something to compare"]
-    C --> D["Better play in hard-exploration games"]
-    E["Weak demonstrations"] --> F["Agent is pulled toward the expert's limits"]
-    F --> G["Demos stop helping or hurt"]
-    H["Frozen reward model has loopholes"] --> I["Agent exploits them"]
-    I --> J["Predicted reward rises while game score falls"]
-    K["Online labelling"] --> L["Exploits get shown to the annotator and corrected"]
-    M["Humans shape the reward their own way"] --> N["Reward model drifts from game score"]
-    N --> O["Human labels do worse than synthetic in some games"]
-```
-
 - **Preferences plus demos beat imitation alone in most games.** Why: imitation is known to do poorly on most Atari games and cannot go much past the demonstrator, while a reward model gives something to optimize (authors' explanation)
 - **Private Eye is the exception: preference feedback hurts unless demos also supply labels.** Why: imitation is unusually strong there (authors' explanation). Its sparse reward also gives few informative clip pairs (authors, appendix D; that this causes the harm is my reading)
 - **Demos matter most in hard-exploration games.** Why: preferences alone get poor state coverage, and a player who knows the task guides exploration consistently (authors' explanation; ablation with and without demos)
@@ -129,16 +100,6 @@ flowchart TD
 - **A frozen reward model gets exploited in Hero, Montezuma and Private Eye.** Why: its alignment over short intervals is coarse, so mistimed rewards can be farmed with no one to correct them (authors' explanation; ablation)
 - **Human labels trail synthetic ones in Breakout, Montezuma and Pong.** Why: humans taught a different goal (punishing death in Montezuma gives a passive policy, favoring ball hits in Pong and Breakout), and random labelling mistakes hurt Montezuma badly (authors' explanation; label noise experiment)
 - **Reward models struggle with reward size.** Why: a preference says which clip is better, not by how much (authors' explanation)
-
-![Learned reward against true reward](figures/reward_learning_atari_fig3.png)
-
-- Points on a line mean the learned reward agrees with the game; the gray human-trained model flattens or scatters in Montezuma and in short Q*bert clips
-- Credit: Figure 3 from Ibarz, Leike, Pohlen, Irving, Legg and Amodei, [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/), [arXiv 1811.06521](https://arxiv.org/abs/1811.06521) (cropped)
-
-![Reward hacking with a frozen reward model](figures/reward_learning_atari_fig4.png)
-
-- Reward hacking: the agent's predicted return (red) climbs as its real game return (blue) collapses
-- Credit: Figure 4 (right panel) from Ibarz, Leike, Pohlen, Irving, Legg and Amodei, [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/), [arXiv 1811.06521](https://arxiv.org/abs/1811.06521) (cropped)
 
 ### Ablation Studies
 

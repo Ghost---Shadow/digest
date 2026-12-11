@@ -20,21 +20,6 @@
 
 ## How does it solve it?
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Pretrained GPT-3-style model"] --> B["Supervised fine-tune on Reddit TLDRs"]
-    B --> C["Sample summaries, plus references"]
-    C --> D["Labelers pick the better of two"]
-    D --> E["Train reward model"]
-    E --> F["PPO policy with a separate value network"]
-    B -->|"KL penalty and starting weights"| F
-    F -->|"next offline batch"| C
-```
-
-- In the paper: [Figure 2](https://arxiv.org/abs/2009.01325) shows the three steps of feedback, reward model and PPO
-
 ### Training flow
 
 1. Pretrain, then fine-tune on TL;DR with supervised learning (this is the initial policy)
@@ -108,19 +93,6 @@ for feedback_round in range(num_feedback_rounds):
 - **How good are the labels?** Labeler-researcher agreement vs researcher-researcher agreement
 
 ### Why the results come out this way
-
-```mermaid
-flowchart TD
-    A["Maximum likelihood imitates good and bad demonstrations alike"] --> B["Supervised models fall short of what people want"]
-    C["Reward model learns from direct quality comparisons"] --> D["PPO optimizes what labelers judge"]
-    B --> E["Feedback models are preferred"]
-    D --> E
-    D --> F["Longer summaries that cover more"]
-    F --> E
-    G["Reward model has limited capacity and narrow data"] --> H["Heavy optimization finds its errors"]
-    H --> I["True preference falls"]
-    J["Separate value network"] --> K["Early value updates cannot damage the policy"]
-```
 
 - **Feedback models beat larger supervised models and the references.** Why: maximum likelihood does not separate serious errors from harmless ones, copies low-quality demonstrations and suffers distribution shift when sampling; the reward model targets quality directly (authors' explanation)
 - **Part of the gain is length, but not all of it.** Why: within the token limit labelers preferred longer summaries, and the models learned this. The advantage shrinks but remains when length is controlled (ablation, authors' explanation)

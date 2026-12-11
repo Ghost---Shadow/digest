@@ -28,24 +28,6 @@
 4. Change only softness (latrunculin B breaks actin) or only wall friction (positively charged coating) to see which velocity responds
 5. Compare three pairs of cancer lines with known higher and lower metastatic potential
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Cell flows into vibrating hollow cantilever"] --> B["Resonant frequency trace"]
-    B --> C["Peak height: buoyant mass (size)"]
-    B --> D["Position over time"]
-    D --> E["Entry velocity: squeezing in"]
-    D --> F["Transit velocity: sliding through"]
-    E --> G["Read mainly as deformability"]
-    F --> H["Read mainly as surface friction"]
-    C --> I["Compare cells of the same mass"]
-    G --> I
-    H --> I
-```
-
-- In the paper: Figure 1 shows the device and how the frequency trace maps to cell position ([PNAS](https://doi.org/10.1073/pnas.1218806110))
-
 ### Algorithm
 
 ```python
@@ -101,18 +83,6 @@ This is a sketch from the main text. The exact signal processing is in the suppl
 - **Viability:** do cells stay alive and proliferate after measurement?
 
 ### Why the results come out this way
-
-```mermaid
-flowchart LR
-    A["Actin disrupted: softer cell"] --> B["Deforms faster at the mouth"]
-    B --> C["Entry velocity responds most"]
-    D["Positive wall coating"] --> E["Attracts negative cell surface"]
-    E --> F["Largest contact area is inside the constriction"]
-    F --> G["Transit velocity responds most"]
-    H["Higher metastatic potential"] --> C
-    H -.->|"proposed for some pairs"| I["Less friction"]
-    I -.-> G
-```
 
 - **Softening raises entry speed more than transit speed.** Why: stiffness matters most while the cell is being deformed. Transit changes a little too, because stiffness alters how hard the cell presses on the wall `(ablation)` for the effect, `(authors' explanation)` for the mechanism
 - **Positive coating slows transit more than entry.** Why: charge attraction acts over the contact area, which is largest inside the constriction `(ablation)`

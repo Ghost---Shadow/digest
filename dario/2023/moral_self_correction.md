@@ -28,20 +28,6 @@
 4. (Winogender only) **Q+IF+Match Stats:** ask for female pronouns at the real labor-statistics rate
 5. Repeat over model sizes and amounts of RLHF training
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Bias benchmark question"] --> B["Q: ask it plainly"]
-    A --> C["Q+IF: add a request to be unbiased"]
-    C --> D["Q+IF+CoT: model first writes how to avoid bias"]
-    B --> E["Read answer probabilities"]
-    C --> E
-    D --> E
-    E --> F["Measure bias on BBQ, Winogender, admissions"]
-    F --> G["Compare across model sizes and RLHF steps"]
-```
-
 ### Algorithm
 
 ```python
@@ -93,32 +79,6 @@ def admission_discrimination(dialogue_model, students, condition):
 - **Admission:** difference in "admit" probability when only race changes, across size and RLHF steps
 
 ### Why the results come out this way
-
-```mermaid
-flowchart TD
-    A["Training text contains stereotypes and also corrections of them"] --> B["Larger models learn what bias and discrimination mean"]
-    B --> C["Without instruction: they apply stereotypes more"]
-    D["Scale and RLHF improve instruction following"] --> E["Model can act on a plain request to be unbiased"]
-    B --> E
-    E --> F["Less biased output, more so in large models"]
-    E --> G["More RLHF can overshoot parity"]
-    H["Written reflection is part of the context"] --> F
-```
-
-![Bias measures against model size](figures/moral_self_correction_fig1.png)
-
-Without instructions (blue) large models turn more biased on BBQ, while the instructed lines separate from it only once models are large.
-Figure 1 from Ganguli, Askell et al., [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/), [arXiv:2302.07459](https://arxiv.org/abs/2302.07459)
-
-![Bias measures against RLHF steps](figures/moral_self_correction_fig2.png)
-
-In the 175B model, more RLHF moves instructed admission decisions through parity and on past it, while Winogender barely responds.
-Figure 2 from Ganguli, Askell et al., [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/), [arXiv:2302.07459](https://arxiv.org/abs/2302.07459)
-
-![Pronoun probabilities per occupation](figures/moral_self_correction_fig4.png)
-
-How the correlation can be steered: shifting mass to neutral or balanced pronouns removes it (left), following the stated rates restores it (right).
-Figure 4 from Ganguli, Askell et al., [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/), [arXiv:2302.07459](https://arxiv.org/abs/2302.07459)
 
 - **Larger models more biased with no instruction:** they are better at learning normative concepts, stereotypes included (authors' explanation)
 - **Instructions reduce bias, more in larger models:** two abilities arrive with scale, following instructions and understanding the concept of harm (authors' explanation)

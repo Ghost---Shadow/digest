@@ -67,8 +67,6 @@ $$
 5. Train the policy with PPO, using the preference score minus a small KL penalty as reward.
 6. Deploy the policy to crowdworkers, add the new comparisons, and retrain both models about weekly.
 
-![One branch builds the preference model, one the policy, and the chat interface feeds comparisons back](data_and_training_loop.png)
-
 ### Training Flow Code
 
 ```python
@@ -126,44 +124,30 @@ def chat_turn(conversation, collecting_data):
 1. **Preference model scaling and calibration** (sections "Basic Scaling Results" and "Calibration"): how does accuracy change with model size, data size, conversation turn and score difference?
    - **Why calibration matters:** the score is the RL reward, so it can only be trusted where it still predicts human choices. (authors' explanation)
 
-   ![Accuracy against score difference compared with perfect calibration, for mixed and helpful-only models](preference_model_calibration.png)
-
 2. **Do preference models learn the intended preferences?** (section "Evaluating Helpful and Harmless Preference Models"): HHH evaluation, Bot Adversarial Dialogues, gendered score differences, and agreement among crowdworkers, authors and the model.
    - **Why they prefer confident but subtly wrong answers over honest unhelpful ones:** they were trained only on model-written replies, so human-written traps may be out of distribution. (authors' explanation)
 
 3. **Helpful vs harmless data mixture** (section "Mixing Helpful and Harmless Objectives"): what happens to each test accuracy as the training mix and loss weight change?
    - **Why a model trained on one fails on the other:** the two goals pull against each other. Larger models cope better with a mix, perhaps because they can first tell reasonable requests from harmful ones. (ablation, authors' explanation)
 
-   ![Test accuracy on each objective as the share of harmlessness training data varies](helpful_harmless_data_mixture.png)
-
 4. **Robustness of RLHF** (section "Robustness Experiments"): train the policy against one preference model and score it with another trained on separate data.
    - **Why the two drift apart late:** preference models are weaker at high scores, and the policy exploits the one it trains against. Larger models hold up longer. (ablation, authors' explanation)
    - **Why reward is linear in the square root of KL:** the policy stays close enough to its start for a series expansion to hold. (authors' explanation)
 
-   ![Train and test preference scores against policy drift and policy size](train_vs_test_preference_model.png)
-
 5. **Helpfulness vs harmlessness in the policy** (section "Tension Between Helpfulness and Harmlessness"): where do the policy's scores sit inside the preference model's data?
    - **Why policies turned evasive:** "I can't answer that" already scores well on harmlessness and is easy to learn. Red-team data only shows what not to do, never a good reply to a bad request. (authors' explanation)
-
-   ![The policy reaches the far tail of the harmlessness data but only the middle of the helpfulness data](over_optimized_on_harmlessness.png)
 
 6. **Iterated online training** (section "Iterated Online RLHF"): how does the quality of collected data shift, and do crowdworker ratings follow the preference model's prediction?
    - **Why ratings rise less than predicted:** mostly distribution shift between held-out prompts and live chats, plus non-transitive scores and preference model errors. (authors' explanation)
 
-   ![Rejection sampling and online data reach higher scores, and real Elo falls short of the predicted Elo](online_data_and_elo.png)
-
 7. **Online vs static data, controlled** (same section): equal data size and settings, compared by crowdworker Elo.
    - **Why online data helps:** it covers the high-scoring region, so the preference model can learn finer differences between good replies. (ablation, authors' explanation)
-
-   ![A mix including online data against base data only, over RL training](online_vs_static_controlled.png)
 
 8. **Crowdworker preferences** (introduction summary): Elo for context-distilled, static RLHF and online RLHF models, and a comparison with professional writers.
    - **Why the writer comparison should be read with care:** the writers' prompts were not adversarial. (authors' explanation)
 
 9. **Cost to capability** (section "NLP Evaluations"): do RLHF models lose accuracy on standard zero- and few-shot benchmarks?
    - **Why small models pay and large ones do not:** larger models finetune more effectively and forget less, and the feedback data came from 52B models. (authors' explanation, stated as expectations)
-
-   ![Mean zero-shot and few-shot accuracy of plain and RLHF models by size](nlp_accuracy_vs_size.png)
 
 10. **Honesty and bias** (section "Honesty and Biases"): TruthfulQA, sentiment towards races and religions, BBQ-Lite and gender bias.
     - **Why truthfulness improves:** presumably because crowdworkers were told that lying is not helpful. (authors' explanation)

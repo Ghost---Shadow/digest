@@ -28,24 +28,6 @@
 4. Automate the picking: filter weak peaks, remove outliers, require coverage across the gradient
 5. Compare against synthetic standards on alignment, identification and quantification
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Yeast and human libraries aligned with synthetic iRT"] --> C["Shared peptides"]
-    B["Most common tryptic peptides in Swiss-Prot"] --> C
-    C --> D["113 CiRT peptides with iRT values"]
-    D --> E["Align shotgun libraries"]
-    D --> F["Find anchors in a SWATH run"]
-    F --> G["Drop weak peaks and outliers"]
-    G --> H["Linear map between iRT and run time"]
-    E --> I["Assay library"]
-    H --> J["Search near the predicted time and score"]
-    I --> J
-```
-
-- In the paper: Figure 1 shows how the peptide list is derived and used ([MCP](https://doi.org/10.1074/mcp.O114.042267))
-
 ### Algorithm
 
 ```python
@@ -93,18 +75,6 @@ def calibrate_run(swath_run, candidate_anchor_peptides, library_irt):
 - **Manual vs automatic:** all 113 candidates with automatic selection against the 14 hand-picked
 
 ### Why the results come out this way
-
-```mermaid
-flowchart LR
-    A["Conserved, abundant proteins"] --> B["Anchors present in most samples"]
-    B --> C["Alignment comparable to synthetic standards"]
-    D["Retention time is one score among several"] --> E["Small time errors rarely change identifications"]
-    E --> C
-    F["Weak or absent anchor"] --> G["Wrong peak chosen"]
-    G --> H["Bad linear fit"]
-    I["Quality filter plus outlier removal"] --> J["False anchors discarded"]
-    J --> K["Fit stays stable among many false candidates"]
-```
 
 - **Common peptides align about as well as synthetic ones.** Why: they are conserved, readily observed and spread along the gradient, the same properties the synthetic set was designed for `(authors' explanation)`
 - **Time prediction differs by method, with neither consistently better.** The differences between human, yeast and mouse samples are not explained

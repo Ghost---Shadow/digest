@@ -25,16 +25,6 @@
 3. Construct polynomial phase functions with a perturbation method
 4. Combine these into uniformly asymptotic solutions
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["2D velocity model"] --> B["Cosine transform representation"]
-    B --> C["Two-point ray tracing with complex rays"]
-    C --> D["Perturbation method builds polynomial phase function"]
-    D --> E["Uniform asymptotic wave field, valid at caustics"]
-```
-
 ### Equations
 
 - Helmholtz equation, general form: `laplacian(u) + (frequency / velocity(x))^2 * u = source`
@@ -55,13 +45,6 @@ flowchart TD
 - Metrics and quantitative comparisons: not stated in the abstract
 
 ### Why the results come out this way
-
-```mermaid
-flowchart LR
-    A["Rays cross near a caustic"] --> B["Single-ray amplitude blows up"]
-    C["Include complex rays and a polynomial phase"] --> D["Rays near the caustic are treated together"]
-    D --> E["Finite, uniform solution"]
-```
 
 - Ordinary ray theory fails at caustics because its amplitude becomes singular there (general property of ray theory)
 - The combined method stays valid with many caustics because the polynomial phase describes the neighbouring rays jointly (my reading; the abstract states the outcome, not the mechanism)

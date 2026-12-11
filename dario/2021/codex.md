@@ -21,22 +21,6 @@
 
 ## How does it solve it?
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Public GitHub repositories"] --> B["Filtered Python files"]
-    B --> C["Fine-tune GPT on code: Codex"]
-    D["Contest problems and traced CI functions"] --> E["Keep only problems Codex can sometimes solve"]
-    C --> E
-    E --> F["Fine-tune again: Codex-S (solutions), Codex-D (docstrings)"]
-    C --> G["Prompt with signature and docstring"]
-    F --> G
-    G --> H["Sample many completions"]
-    H --> I["Run unit tests in a sandbox: pass@k"]
-    H --> J["No tests available: keep the highest mean log-probability"]
-```
-
 ### Training flow
 
 1. Collect Python files under 1 MB from 54 million public GitHub repos (May 2020); filter to 159 GB
@@ -99,18 +83,6 @@ def pass_at_k(num_samples, num_correct, k):
 | Memorization (study cited by the paper) | Does it copy training code? | rate of matches (found to be rare) | - |
 
 ### Why the results come out this way
-
-```mermaid
-flowchart LR
-    A["Fine-tuning on a very large code corpus"] --> B["Model matches the distribution of real code"]
-    B --> C["Much better than general models of the same size"]
-    D["Fine-tuning on docstring-to-function problems"] --> E["Less mismatch with miscellaneous GitHub files"]
-    E --> F["Codex-S beats Codex"]
-    G["More samples at higher temperature"] --> H["More diverse candidates, one success is enough"]
-    H --> I["pass@k rises"]
-    J["Prompt contains subtly buggy code"] --> K["Model imitates its training distribution"]
-    K --> L["Writes worse code than it is capable of"]
-```
 
 - **Code fine-tuning beats general-text models** `(ablation)`. The authors expected a model specialized on public code to do well; the likely cause is that general web text holds little code `(my reading)`.
 - **Starting from pretrained GPT ends no better than not.** Possibly because the code dataset is so large `(authors' explanation)`; it does converge faster `(ablation)`.

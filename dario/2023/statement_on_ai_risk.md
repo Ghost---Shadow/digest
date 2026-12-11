@@ -24,16 +24,6 @@
 - Method: a deliberately short text, signed publicly by AI scientists and other notable figures
 - Dario Amodei is a signatory, listed as CEO of Anthropic
 
-### Flow diagram
-
-```mermaid
-flowchart LR
-    A["Severe AI risks are hard to raise"] --> B["Publish one short sentence"]
-    B --> C["AI scientists and public figures sign"]
-    C --> D["Concern is shown to be widely shared"]
-    D --> E["Extinction risk discussed as a global priority"]
-```
-
 ## How is this paper novel?
 
 - Lab CEOs and leading academic researchers sign the same extinction-risk claim

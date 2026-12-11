@@ -20,36 +20,6 @@
 
 ## How does it solve it?
 
-### Flow diagram
-
-```mermaid
-flowchart LR
-    A["Long raw recordings"] --> B["Align, segment and filter"]
-    B --> C["Add noise to some utterances"]
-    C --> D["Train with CTC, short utterances first"]
-    D --> E["Synchronous SGD on 8 or 16 GPUs"]
-    E --> F["Beam search with n-gram language model"]
-    F --> G["Transcript"]
-    D --> H["Unidirectional variant for online use"]
-    H --> I["Batch Dispatch serving on GPU"]
-    I --> F
-```
-
-### Architecture diagram
-
-```mermaid
-flowchart TD
-    A["Spectrogram"] --> B["1 to 3 convolution layers (time, or time and frequency), strided"]
-    B --> C["Stack of bidirectional RNN or GRU layers"]
-    C --> D["Fully connected layer"]
-    D --> E["Softmax over characters or bigrams, plus blank"]
-    E --> F["CTC loss"]
-    G["Sequence-wise BatchNorm"] --> C
-    H["Online model: forward-only RNNs, then row convolution"] --> D
-```
-
-- In the paper: [Figure 1](https://arxiv.org/abs/1512.02595) shows the network, and [Figure 3](https://arxiv.org/abs/1512.02595) the row convolution reading a few future time steps
-
 ### Training flow
 
 1. Input: spectrogram of power-normalized audio
@@ -128,20 +98,6 @@ for epoch in range(20):
 - **Systems:** multi-GPU scaling, all-reduce and CTC implementations, serving latency, deployed vs research model accuracy
 
 ### Why the results come out this way
-
-```mermaid
-flowchart TD
-    A["HPC training: runs take days"] --> B["More architectures tried"]
-    B --> C["Deeper, larger models"]
-    D["More hours of varied speech"] --> E["Lower error as data grows"]
-    C --> E
-    F["BatchNorm and SortaGrad"] --> G["Deep RNNs optimise stably"]
-    G --> C
-    H["Deep RNNs on large data"] --> I["Strong implicit language model"]
-    I --> J["External language model adds less"]
-    K["Real noise and accents"] --> L["Less like the training conditions"]
-    L --> M["Still behind humans"]
-```
 
 - **DS2 beats DS1:** more data, more capacity (mostly depth) and faster iteration. `(authors' explanation)`, with each factor supported by its own sweep `(ablation)`
 - **More data keeps helping:** probably because it covers more speakers, noise, rooms and microphones. `(authors' explanation)`, a stated hypothesis they could not test

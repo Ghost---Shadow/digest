@@ -20,20 +20,6 @@
 
 ## How does it solve it?
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Predict next word on diverse web text"] --> B["Coherent text and untrained task skills"]
-    B --> C["Useful applications"]
-    B --> D["Cheap deceptive or abusive text"]
-    D --> E["Release small model, hold back full one"]
-    E --> F["Staged release and partner access"]
-    F --> G["Study misuse and detection before next stage"]
-```
-
-- In the post: no process diagram; it shows samples and a benchmark table
-
 ### Proposal
 
 1. **Capability claim:** zero-shot state of the art on several language modeling benchmarks; rudimentary reading comprehension, translation, QA and summarization, still behind specialised systems
@@ -63,15 +49,6 @@ flowchart TD
 - **Samples:** hand-picked completions from human-written prompts
 
 ### Why the results come out this way
-
-```mermaid
-flowchart TD
-    A["Diverse web pages"] --> B["Contain natural demonstrations of many tasks"]
-    B --> C["Next-word training picks up those tasks"]
-    D["Human-curated links"] --> E["Higher data quality"]
-    E --> C
-    F["Topic common in the data"] --> G["Better samples"]
-```
 
 - **Tasks appear without task training:** diverse text already contains demonstrations of them, so predicting the next word teaches them (authors' explanation)
 - **Better than domain-specific models on their own domains:** scale and data diversity are the post's account; no isolating test is shown (my reading)

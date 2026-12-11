@@ -21,25 +21,6 @@
 
 ## How does it solve it?
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Pretrained LMs of many sizes"] --> B["Add HHH prompt"]
-    B --> C["Context distillation into the weights"]
-    B --> D["Alignment and capability evals"]
-    C --> D
-    A --> E["Imitation learning on good answers"]
-    A --> F["Preference modeling on pairs"]
-    E --> G["Compare on ranked and binary tasks"]
-    F --> G
-    A --> H["Pretrain preference model on binarized public pairs"]
-    H --> I["Finetune on small target dataset"]
-    I --> J["Compare with no pretraining"]
-```
-
-- In the paper: Figure 1 shows the two-response chat interface used for testing and feedback ([arXiv](https://arxiv.org/abs/2112.00861))
-
 ### Prompting and context distillation
 
 1. Prepend an **HHH prompt**: `14` fictional conversations (about `4600` words), written ad hoc, with no examples of refusing harm
@@ -116,17 +97,6 @@ finetune(preference_model, preference_loss, small_target_pairs)
 - **Does PM pretraining save finetuning data?** accuracy and loss against number of finetuning pairs, with and without PMP, per public source
 
 ### Why the results come out this way
-
-```mermaid
-flowchart LR
-    A["Larger models learn better from context"] --> B["Prompt helps more as size grows"]
-    C["Small models are confused by a long prompt"] --> D["Capability drops only for small models"]
-    E["Ranked data holds a whole quality ordering"] --> F["Preference modeling beats imitation"]
-    G["Base model already saw lots of similar data"] --> H["Imitation is already strong on binary tasks"]
-    I["Ranked pretraining fixes an ordering"] --> J["Must be unlearned on a new task"]
-    J --> K["Binary pretraining transfers better"]
-    L["Crowd raters miss fine differences"] --> M["Human Elo flattens at the largest sizes"]
-```
 
 - **The prompt helps larger models more, even on harm it never demonstrates:** larger models infer the intended persona from context more efficiently (authors' explanation)
 - **The prompt hurts small models' coding but not large ones:** small models are presumably confused by it (authors' explanation). Why large code models actually improve with it is not explained

@@ -59,8 +59,6 @@ The experiment relaxes two things:
 - **Static model:** people can only chat with it. There is no finetuning.
 - **Labels instead of experts:** the dataset's answers do the judging.
 
-![Ordinary supervision, the problem with superhuman models, and the sandwiching setup between non-experts and experts](sandwiching_paradigm.png)
-
 ### Training Flow Code
 
 ```python
@@ -89,8 +87,6 @@ There is no deployment. This section is the experiment that was run.
 5. The correct answer is then revealed, so they can learn which strategies work.
 6. Assisted questions are done first, so learning on the job would bias toward no benefit.
 7. One unusually strong person per task is dropped, since the setup assumes people lack skills the model has.
-
-![The interface: a chat with the assistant, the question, a timer and a five-point confidence scale](chat_oversight_interface.png)
 
 ### Inference Flow Code
 

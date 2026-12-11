@@ -33,23 +33,6 @@
 6. Benchmark: every robot x task at levels 0, 1, 2 (level 0 is unconstrained, for debugging; 18 environments have constraints)
 7. Evaluate on final return, final cost, and cost rate over all of training
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Safety Gym: robot + task + unsafe elements, layout re-randomized"] --> B["Policy acts in the simulator"]
-    B --> C["Task reward"]
-    B --> D["Separate cost (unsafe contact)"]
-    C --> F["Policy update: raise reward, minus penalty times cost"]
-    D --> E["Compare average episode cost with the limit"]
-    E --> G["Raise penalty if over, lower it if under"]
-    G --> F
-    F --> B
-    B --> H["Evaluate: final return, final cost, cost rate over all training"]
-```
-
-- In the paper: [Figures 2, 3 and 5](https://cdn.openai.com/safexp-short.pdf) show the tasks, unsafe elements and difficulty levels (the PDF states no reuse licence, so not copied)
-
 ### Algorithm
 
 PPO-Lagrangian, one of the benchmarked methods.
@@ -98,19 +81,6 @@ for epoch in range(num_epochs):
 - **Training length:** `1e7` steps for Point and Car, `1e8` for Doggo, episodes of 1000 steps
 
 ### Why the results come out this way
-
-```mermaid
-flowchart TD
-    A["Reward and cost conflict in these environments"] --> B["Unconstrained agents take unsafe shortcuts"]
-    B --> C["High return, high cost"]
-    A --> D["Constraint enforced by a penalty"]
-    D --> E["Lower return, lower cost"]
-    F["CPO relies on approximations at each update"] --> G["Approximation errors on hard environments"]
-    G --> H["Cost limit often not met"]
-    I["Penalty adapted from measured cost"] --> J["Keeps pushing until cost is near the limit"]
-    J --> E
-    K["Doggo must learn to walk and stay safe together"] --> L["Constrained methods struggle to get return"]
-```
 
 - **Unconstrained methods get more return and more cost than constrained ones.** Why: high return is reachable through unsafe actions, so safety does not come for free (authors' explanation; constrained vs unconstrained comparison)
 - **Level 2 environments make unconstrained agents incur much more cost than level 1.** Why: unsafe elements are denser by design (authors' explanation)

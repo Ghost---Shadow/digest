@@ -27,18 +27,6 @@
 5. Check that basins repeat across presentations and survive removing data
 6. Compare noise correlations with stimulus correlations
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Dense array on salamander retina"] --> B["Spike trains of 30+ neighbouring cells"]
-    B --> C["Fit Ising model per stimulus type"]
-    C --> D["Find energy basins"]
-    D --> E["Average stimulus for each basin"]
-    D --> F["Repeatability and data-removal checks"]
-    C --> G["Noise versus stimulus correlations"]
-```
-
 ### Algorithm
 
 ```python
@@ -82,13 +70,6 @@ def classify_population_responses(spike_words, stimulus_frames):
 - **Correlation sources:** noise correlations versus stimulus correlations and their roles in the code
 
 ### Why the results come out this way
-
-```mermaid
-flowchart LR
-    A["Cells are correlated, partly beyond the shared stimulus"] --> B["Ising couplings shape an energy landscape"]
-    B --> C["Many patterns drain into the same basin"]
-    C --> D["Classes repeat across trials and survive data removal"]
-```
 
 - **Basins are repeatable and robust.** The entry gives no reason; grouping nearby patterns would absorb single-cell trial-to-trial noise (my reading)
 - **Noise correlations are small but significant, and matter to the model.** The entry gives no reason for their size or origin

@@ -28,33 +28,6 @@
 5. Between modules, use sparse connections, less frequent updates and time delays (claims 6, 7, 11-13)
 6. Optional patterns: parallel prefix over time segments, fast and slow modules, a permute module between layers (claims 8, 9, 14-18)
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Measure processor hierarchy: cores, memory, bandwidth, sync cost"] --> B["Group neurons into modules"]
-    B --> C["Fit module parameters into that memory level"]
-    C --> D["Connect modules: sparse, slow, delayed"]
-    D --> E["Balance compute, communication and sync costs"]
-    E --> F["Prune connections where cost is too high"]
-    F --> G["Run MBSP-RNN on the processor"]
-```
-
-### Architecture diagram
-
-```mermaid
-flowchart LR
-    X["Input at time t"] --> M1["Module 1: dense, every step"]
-    X --> M2["Module 2: dense, every step"]
-    M1 -- "sparse, every few steps, delayed" --> M2
-    M2 -- "sparse, every few steps, delayed" --> M1
-    M1 --> O["Layer output: module outputs joined"]
-    M2 --> O
-```
-
-- In the patent: [FIG. 3A](https://patents.google.com/patent/US10832120B2/en) shows two modules with slow delayed links, FIG. 3B an example machine hierarchy, FIG. 5 fast and slow modules
-- In the patent: FIG. 6 shows the parallel prefix pattern, FIG. 7 the permute module (figures not copied: no Creative Commons licence)
-
 ### Algorithm
 
 ```python
@@ -102,17 +75,6 @@ def run_layer(inputs_over_time, modules, update_every, delay_steps):
 - The abstract claims MBSP-RNNs match a conventional RNN with equal parameter count, and beat it for a fixed compute budget on applications such as speech recognition; the text gives no setup for that
 
 ### Why the results come out this way
-
-```mermaid
-flowchart LR
-    A["All-to-all links between time steps"] --> B["Heavy data movement and a sync every step"]
-    B --> C["Cores sit waiting"]
-    D["Sparse links"] --> E["Less bandwidth and fewer weights per module"]
-    F["Slow and delayed links"] --> G["Fewer syncs, overlapped with compute"]
-    E --> H["More of the time spent computing"]
-    G --> H
-    H --> I["Bigger or faster model for the same budget (claimed)"]
-```
 
 - No measured results to explain; these are the reasons the patent gives for the design
 - Expected to run faster, because sparse links cut bandwidth and the weights each module must hold (authors' explanation)

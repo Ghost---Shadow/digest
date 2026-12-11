@@ -27,20 +27,6 @@
 5. Subtract the other templates' contributions, re-cluster, refine templates
 6. Repeat until no new template appears
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Raw 252-electrode voltage"] --> B["Candidate spike times"]
-    B --> C["Cluster by minima and maxima on neighbouring electrodes"]
-    C --> D["Least-squares template per cluster"]
-    D --> E["Fit templates to raw data with variable amplitude"]
-    E --> F["Subtract other templates and re-cluster"]
-    F --> G{"New templates found?"}
-    G -- "yes" --> D
-    G -- "no" --> H["Spike times per cell"]
-```
-
 ### Algorithm
 
 ```python
@@ -87,14 +73,6 @@ def sort_spikes(raw_voltage):
 - **Real data:** apply the pipeline to salamander ganglion cell layer recordings
 
 ### Why the results come out this way
-
-```mermaid
-flowchart LR
-    A["Dense array: a cell appears on several electrodes"] --> B["Distinct spatiotemporal template"]
-    B --> C["Template extracted successfully"]
-    C --> D["Amplitude-flexible fit with sparseness cost"]
-    D --> E["Most of that cell's events recovered"]
-```
 
 - **Recovery is high once the template is extracted.** The stated result is conditional on extraction succeeding (authors' result); the abstract gives no separate reason, and matching a known multi-electrode shape is the likely cause (my reading)
 - **Iterating gives better templates and fits.** Subtracting other cells' contributions cleans each cluster (authors' explanation)

@@ -20,25 +20,6 @@
 
 ## How does it solve it?
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Train many language models, varying one thing at a time"] --> B["Fit loss against parameters N"]
-    A --> C["Fit loss against dataset size D"]
-    A --> D["Measure critical batch size against loss"]
-    B --> E["Joint law L(N, D): how overfitting behaves"]
-    C --> E
-    D --> F["Convert steps to minimum steps S_min"]
-    B --> G["Joint law L(N, S_min): effect of training time"]
-    F --> G
-    G --> H["Choose N, batch and steps that minimise loss for a compute budget"]
-    E --> I["Check how fast data must grow"]
-    H --> I
-```
-
-- In the paper: [Figure 3](https://arxiv.org/abs/2001.08361) shows how a growing compute budget should be split between model size, batch size and serial steps
-
 ### Experimental flow
 
 1. Train many models with Adam (Adafactor above 1B), 1024-token context, usually `2^19` tokens per batch and `2.5e5` steps
@@ -97,18 +78,6 @@ def compute_optimal_plan(compute_pf_days):  # budget counted without embedding p
 | How large can batches be? | sweep batch size | critical batch size against loss |
 
 ### Why the results come out this way
-
-```mermaid
-flowchart LR
-    A["Bigger model"] --> B["Reaches a given loss in fewer steps and tokens"]
-    C["Loss falls as training scales up"] --> D["Critical batch size grows"]
-    D --> E["Extra data goes into wider batches, not more steps"]
-    B --> F["Spend extra compute mostly on model size"]
-    E --> F
-    G["Same parameter count, different shape"] --> H["Deep nets may act like ensembles of shallow ones"]
-    H --> I["Loss barely changes with shape"]
-    J["Transformer can use the whole context"] --> K["Beats LSTM on later tokens"]
-```
 
 - **Shape barely matters.** Depth independence would follow if deep Transformers behave like ensembles of shallower ones `(authors' explanation, tentative)`.
 - **The trend is clean only without embedding parameters.** This suggests the embedding matrix is larger than it needs to be `(authors' explanation)`; with them included, depth appears to matter `(ablation)`.

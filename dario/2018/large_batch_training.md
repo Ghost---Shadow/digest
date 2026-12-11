@@ -20,21 +20,6 @@
 
 ## How does it solve it?
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Quadratic model of one noisy gradient step"] --> B["Noise scale: gradient variance / squared gradient"]
-    B --> C["Measure it during one ordinary run"]
-    D["Sweep batch sizes, tune learning rate for each"] --> E["Count steps and examples to reach each goal"]
-    E --> F["Fit trade-off curve, get critical batch size"]
-    C --> G["Compare predicted with measured"]
-    F --> G
-```
-
-- In the paper: [Figure 1](https://arxiv.org/abs/1812.06162) shows the time vs compute Pareto frontier
-- In the paper: [Figure 4](https://arxiv.org/abs/1812.06162) shows noise scale against critical batch size across tasks
-
 ### Experimental flow
 
 1. Derive, from a quadratic approximation of the loss, how much one noisy gradient step can improve the loss
@@ -114,18 +99,6 @@ for step in training_steps:
 - **Adaptive batch size:** SVHN, compared with fixed batch runs
 
 ### Why the results come out this way
-
-```mermaid
-flowchart TD
-    A["Small batch"] --> B["Gradient mostly noise"]
-    B --> C["Adding examples improves the step: near linear speedup"]
-    D["Batch above noise scale"] --> E["Gradient already close to the true one"]
-    E --> F["Extra examples wasted"]
-    G["Training progresses"] --> H["True gradient shrinks, noise stays"]
-    H --> I["Useful batch size grows"]
-    J["Diverse or stochastic task"] --> K["Examples disagree more"]
-    K --> I
-```
 
 - **Returns on batch size stop:** averaging helps only while noise dominates the gradient (authors' explanation, derivation); the fitted trade-off curve matching the sweeps supports it
 - **Useful batch grows during training:** the gradient gets smaller near the minimum while the noise stays about the same (authors' explanation)

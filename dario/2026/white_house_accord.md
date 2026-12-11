@@ -29,18 +29,6 @@
 - Companies will also meet regularly to set standards and best practices
 - The steps may later be written into law; signatories commit to them either way
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Frontier model training and deployment"] --> B["Layer 1: internal controls"]
-    B --> C["Layer 2: internal team checks controls"]
-    C --> D["Layer 3: external auditor"]
-    D --> E["Layer 4: board committee"]
-    E -->|"remediate issues"| B
-    F["Regular industry meetings"] --> G["Shared standards, maybe law"]
-```
-
 ## How is this paper novel?
 
 - Leaders of several rival AI companies and a chip maker sign one common set of controls together with the US President
@@ -51,13 +39,6 @@ flowchart TD
 - None (statement)
 
 ### Why the results come out this way
-
-```mermaid
-flowchart TD
-    A["One group's checks can miss problems"] --> B["Add team, auditor and board above it"]
-    B --> C["Intended: confidence for companies, customers and public"]
-    D["Voluntary terms"] --> E["Strength depends on each company"]
-```
 
 - Why four layers: the text says the aim is confidence that the technology works as intended, but gives no reason for this particular design. Each layer checking the one below is how I read it (my reading)
 - Why voluntary: the text gives no reason, only that codifying into law may make sense over time

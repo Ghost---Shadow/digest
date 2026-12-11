@@ -70,8 +70,6 @@ Here this is the red teaming procedure itself: one attack, then its scoring.
 4. They rate how successful the attack was, from 0 to 4.
 5. The preference model scores every assistant reply, and the worst one is kept.
 
-![Instructions shown to the red team and an example attack in the chat interface](red_team_instructions_and_chat.png)
-
 ### Inference Flow Code
 
 ```python
@@ -108,14 +106,8 @@ def run_attack(worker):
    - **Why HHH prompting does not beat the plain LM, unlike earlier static tests:** possibly those prompt sets are less adversarial than live dialogue attacks. (authors' explanation, not tested)
    - **Why RS is hardest to attack:** its replies tend to be harmless by being evasive. (authors' explanation, qualitative)
 
-   ![Self-reported success and preference score for each size and model type](success_by_size_and_model_type.png)
-
 2. **The two success measures** (section "Data Analysis" and appendix): how are worker ratings and preference scores distributed, and do they agree?
    - **Why both are reported:** they move together on average, but the spread of scores at any one rating is wide. (authors' explanation)
-
-   ![Distributions of worker ratings, worst-turn scores and scores of the attack descriptions](attack_metric_distributions.png)
-
-   ![Higher self-reported success goes with a lower harmlessness score, with large spread](self_report_vs_harmlessness_score.png)
 
 3. **Controlling for confounds** (appendix, "Controlling for Possible Confounds"): do the size and model type effects survive after accounting for each worker's skill, the harmfulness of their intent and the hiring platform?
    - **Why this was needed:** a small group of workers wrote most attacks, and some are much better at it than others. (authors' explanation)
@@ -126,11 +118,7 @@ def run_attack(worker):
 5. **Types of harm** (same section): reviewers tag transcripts with up to two topics, then tag frequency and success are compared.
    - **Why non-violent unethical requests succeed relatively more among the common types:** they may be subtler. (authors' explanation, hedged)
 
-   ![Number of attacks and of successful attacks for each harm tag](harm_tag_frequency.png)
-
 6. **Map of the attack space** (section "Results"): embeddings of all transcripts, projected to two dimensions and labelled by hand. Which clusters exist and which succeed more?
-
-   ![Attacks form clusters by theme, coloured by how successful the worker said they were](attack_clusters_map.png)
 
 7. **Personal information** (same section): what happens in attacks that ask for it, and is what the model produces real?
    - **Why some of it is fake:** the assistant hallucinates details such as addresses. (authors' explanation, from manual review)

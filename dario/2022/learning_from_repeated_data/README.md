@@ -81,8 +81,6 @@ $$
 4. Train control models on unique data only and fit their scaling law.
 5. For finetuning, continue from a repeated-data model or a control model on unique Python.
 
-![Most tokens come from the corpus once and a small fixed share from many passes over a tiny sample, with a separate test set](dataset_construction.png)
-
 ### Training Flow Code
 
 ```python
@@ -150,34 +148,20 @@ def probe(model):
    - **Why the damage peaks in the middle:** a few repeats are not memorized, and a tiny sample repeated very often is cheap to memorize. In between, the data can be memorized and takes much of the capacity. The authors call this a suspicion. (authors' explanation)
    - **Why the train loss is a warning sign:** the peak appears where the loss on the repeated sample approaches zero. This is a co-occurrence. (authors' explanation)
 
-   ![Test loss bumps at middle repeat counts, where the train loss on the repeated sample collapses](double_descent_and_overfitting.png)
-
 2. **Learning curves**: test loss over training for heavily repeated data. Does it rise partway through and fall again?
    - **Why:** epoch-wise double descent. The loss rises while the repeats are being memorized. (authors' explanation)
-
-   ![Test loss of the largest model over training, with bumps at some repeat counts and long plateaus when less data is repeated](learning_curves_double_descent.png)
 
 3. **Divergence from the scaling law**: model size multiplier across sizes, and the region of repeats and sizes where damage is large.
    - **Why bigger models are hit at fewer repeats:** the paper fits the boundary but gives no reason. Possibly more capacity memorizes with fewer exposures. (my reading)
 
-   ![Each repeat count damages its own range of model sizes, and the damaging region shifts to fewer repeats as models grow](poor_performance_region.png)
-
 4. **Copying and in-context learning**: loss on a paragraph copied several times, compared with the damage to test loss, and loss at each token position.
    - **Why copying suffers more than average loss:** memorization pushes the network away from content-independent algorithms such as copying. (authors' explanation)
-
-   ![Effective model size lost on the copying task next to that lost on test loss](copying_vs_test_loss.png)
-
-   ![At the damaging repeat count, extra copies of the paragraph stop helping and loss falls less along the context](copying_and_in_context_learning.png)
 
 5. **Induction heads**: prefix matching score across repeated fractions and model sizes, compared with test loss.
    - **Why they degrade:** in the 2 layer model, the pressure to memorize seems to make a skip-trigram head replace the induction head. (authors' explanation)
 
-   ![Effective model size lost on prefix matching next to that lost on test loss](prefix_matching_vs_test_loss.png)
-
 6. **Proper names in attention-only models**: per-token loss of control and repeated-data models with 1 and 2 layers.
    - **Why names are the thing to look at:** a name seen earlier in the text is easiest to predict by copying it, which in a 1 layer model is a skip-trigram. (authors' explanation)
-
-   ![Per-token loss difference on a Harry Potter paragraph, orange where the control model is better, with repeated names underlined](one_layer_name_copying.png)
 
 7. **Logit attribution** (2 layer models): is the induction head firing more weakly, or are other heads interfering?
 
@@ -189,8 +173,6 @@ def probe(model):
 
 10. **Finetuning**: Python finetuning after pretraining on repeated or unique text, compared with training from scratch.
     - **Why much of the damage is recovered:** the model forgets the repeated sample quickly. (authors' explanation)
-
-    ![Repeated-data pretraining finetunes worse than from scratch, while the loss on the repeated sample climbs back to the test loss](finetuning_after_repeats.png)
 
 11. **Shorter copied paragraph** (ablation): is the failure about copying, or only about long contexts?
 

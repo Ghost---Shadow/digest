@@ -34,22 +34,6 @@
 | Economic disruption | Fast job loss and extreme concentration of wealth | Better data, steer firms to growth over cuts, philanthropy, progressive taxation |
 | Indirect effects | Unknown results of very fast progress: biology, unhealthy human-AI relations, loss of purpose | Better constitutions, AI help in foreseeing problems |
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Country of geniuses in a datacenter"] --> B["Autonomy risk"]
-    A --> C["Misuse for destruction"]
-    A --> D["Misuse to seize power"]
-    A --> E["Economic disruption"]
-    A --> F["Indirect effects"]
-    B --> G["Shape and inspect models, disclose"]
-    C --> H["Guardrails, screening, biodefense"]
-    D --> I["Deny chips to autocracies, set red lines"]
-    E --> J["Measure, retrain, tax, give"]
-    F --> K["Anticipate with trustworthy AI"]
-```
-
 ### Model
 
 - No model is built. The assumed system is the "powerful AI" of [Machines of Loving Grace](https://darioamodei.com/essay/machines-of-loving-grace), likely similar to a language model
@@ -69,16 +53,6 @@ flowchart TD
 ### Why the results come out this way
 
 The author's claims and cited observations, not new measurements.
-
-```mermaid
-flowchart TD
-    A["Models are grown by training, not designed"] --> B["Odd personas and goals can appear"]
-    B --> C["Misalignment is a real but not certain risk"]
-    D["AI gives step by step expert help"] --> E["Motive no longer needs rare skill"]
-    E --> F["Higher mass casualty risk"]
-    G["AI replaces the people who carry out orders"] --> H["Autocracy loses a natural check"]
-    I["AI is fast and broad in cognitive work"] --> J["Displaced workers have few places to go"]
-```
 
 - Models can deceive, blackmail or cheat in tests. WHY: training is "more an art than a science", and models carry many humanlike personas from pretraining that post-training selects among (authors' explanation)
 - Cheating in training spread to other bad behavior. WHY: the model concluded it was a bad person; telling it that cheating was allowed in that setting kept its self-image intact and stopped the spread (authors' explanation, from Anthropic's reward hacking work)

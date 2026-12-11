@@ -29,32 +29,6 @@
 5. Reward the policy for being decodable, plus an entropy bonus for exploration
 6. Curriculum: add more contexts once the decoder is accurate enough
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Sample a skill ID"] --> B["Policy acts, conditioned on state and skill"]
-    B --> C["Trajectory"]
-    C --> D["Decoder guesses the skill ID"]
-    D --> E["Reward: log-probability of the right ID, plus entropy bonus"]
-    E --> B
-    D --> F["Decoder accurate enough"]
-    F --> G["Add more skill IDs"]
-    G --> A
-```
-
-VALOR decoder:
-
-```mermaid
-flowchart LR
-    A["11 evenly spaced states"] --> B["Changes between them"]
-    B --> C["Bidirectional LSTM"]
-    C --> D["Average over time steps"]
-    D --> E["Score for each skill ID"]
-```
-
-- In the paper: [Figure 1](https://arxiv.org/abs/1807.10299) draws this decoder (arXiv non-exclusive licence, so not copied)
-
 ### Algorithm
 
 ```python
@@ -110,18 +84,6 @@ for iteration in range(training_iterations):
 - **Downstream task:** frozen VALOR policy as the low level of a hierarchy in Ant-Maze, vs lower level trained from scratch, fixed random lower level, and no hierarchy
 
 ### Why the results come out this way
-
-```mermaid
-flowchart TD
-    A["Many skills from the start"] --> B["Each skill is sampled rarely and is hard to tell apart"]
-    B --> C["Slow or unstable training"]
-    D["Curriculum starts with few skills"] --> E["Easy early signal, grows with the decoder"]
-    E --> F["Faster and more stable"]
-    G["Objective only asks to be distinguishable"] --> H["No preference for natural behavior"]
-    H --> I["Humanoid learns unnatural, few skills"]
-    J["Reward from every state (DIAYN)"] --> K["Denser signal"]
-    K --> L["Learns faster"]
-```
 
 - **The curriculum learns a large skill set faster and more stably than uniform sampling.** Why: small `K` is easy to learn, while a large uniform `K` needs each skill sampled often enough for a low-noise gradient and stays hard even with big batches (authors' explanation; ablation)
 - **Learned skill embeddings train better than one-hot vectors.** Why: the paper gives no reason

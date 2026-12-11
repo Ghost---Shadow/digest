@@ -21,22 +21,6 @@
 
 ## How does it solve it?
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Filtered Common Crawl, WebText2, Books, Wikipedia"] --> B["Sample the higher-quality sets more often"]
-    B --> C["Pre-train autoregressive Transformers at eight sizes (outer loop)"]
-    C --> D["Freeze the weights"]
-    D --> E["Zero-shot: instruction only"]
-    D --> F["One-shot: instruction and one demonstration"]
-    D --> G["Few-shot: instruction and K demonstrations"]
-    E --> H["Forward pass reads the context and completes it (inner loop)"]
-    F --> H
-    G --> H
-    H --> I["Compare across sizes and tasks, then check test-set contamination"]
-```
-
 ### Training flow
 
 1. Filter Common Crawl with a logistic regression quality classifier and fuzzy-deduplicate documents (MinHashLSH)
@@ -102,20 +86,6 @@ All language tasks compare zero-, one- and few-shot across the 8 sizes.
 | Bias | gender, race and religion probes | word associations | smaller models |
 
 ### Why the results come out this way
-
-```mermaid
-flowchart LR
-    A["More capacity"] --> B["More knowledge held in the weights"]
-    B --> C["Better closed-book QA"]
-    A --> D["Better use of the context"]
-    D --> E["Gap between zero-shot and few-shot often grows"]
-    F["Demonstrations show the answer format"] --> G["Model infers exactly one word is wanted"]
-    G --> H["Few-shot beats zero-shot on LAMBADA"]
-    I["Model reads left to right only"] --> J["Cannot go back and compare two texts (conjecture)"]
-    J --> K["Near chance on WiC and ANLI"]
-    L["Training data mostly English"] --> M["Strong English LM"]
-    M --> N["Better translating into English than out of it"]
-```
 
 - **Most tasks improve smoothly with size.** For closed-book QA, capacity may translate directly into knowledge absorbed in the weights `(authors' explanation)`.
 - **The few-shot advantage often grows with size.** Larger models may be better meta-learners `(authors' explanation, "perhaps")`.

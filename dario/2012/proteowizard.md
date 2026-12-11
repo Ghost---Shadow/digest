@@ -35,31 +35,6 @@
 - AB SCIEX, Agilent, Bruker, Thermo Fisher Scientific and Waters allowed the ProteoWizard Software Foundation to distribute their reader libraries
 - Developers therefore do not need access to an instrument to work with its data
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Open and vendor data files"] --> B["Plug-in reader adapters"]
-    B --> C["Data layer: one common model"]
-    C --> D["Analysis layer: mass, digestion, isotope envelopes"]
-    C --> E["msConvert writes open formats"]
-    D --> F["Command-line and GUI tools"]
-    D --> G["Projects: Skyline, Topograph"]
-```
-
-### Architecture diagram (arrows mean "depends on")
-
-```mermaid
-flowchart TD
-    A["Tools and Projects"] --> B["Analysis layer"]
-    B --> C["Data layer"]
-    C --> D["Utility layer"]
-    C --> E["Reader interface"]
-    E --> F["Open-format readers"]
-    E --> G["Vendor adapters"]
-    G --> H["Vendor-supplied reader libraries"]
-```
-
 ### Algorithm (conceptual use of the data layer)
 
 ```python
@@ -111,17 +86,6 @@ def analyze_file_from_any_vendor(path, analyze_spectrum):
 ### Why the results come out this way
 
 Nothing is measured, so these are the design benefits the paper argues for, not tested findings.
-
-```mermaid
-flowchart LR
-    A["Vendors license their reader libraries"] --> B["Read raw files without the instrument"]
-    B --> C["More developers can work on the data"]
-    D["One interface plus adapters"] --> E["Algorithms never see the file format"]
-    E --> F["Tools work across vendors"]
-    G["Layers depend only downward"] --> H["Stable interfaces and one place to maintain"]
-    I["Direct raw-file access"] --> J["No hidden export processing"]
-    J --> K["Fairer comparisons"]
-```
 
 - **Files can be read without owning the instrument**: vendors allowed their reader libraries to ship with the toolkit, apart from instrument control software. (authors' explanation)
 - **Applications are largely format-agnostic**: they call the data layer, and adapters absorb the differences. (authors' explanation)

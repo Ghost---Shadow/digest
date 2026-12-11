@@ -36,24 +36,6 @@
 | Peace and governance | "Entente strategy": democracies secure chips and lead, then share benefits | Lower, AI does not favor democracy by itself |
 | Work and meaning | Meaning survives, but the current economic model eventually breaks | Open question |
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Powerful AI (country of geniuses)"] --> B["Marginal returns to intelligence in a field"]
-    L["Limits: world speed, data, complexity, human constraints, physics"] --> B
-    B --> C["Biology and health"]
-    B --> D["Neuroscience and mind"]
-    B --> E["Economic development"]
-    B --> F["Peace and governance"]
-    B --> G["Work and meaning"]
-    C --> H["Positive future, only with deliberate effort"]
-    D --> H
-    E --> H
-    F --> H
-    G --> H
-```
-
 ### Model
 
 - No AI model is built. The assumed system is a hypothetical, likely similar in kind to today's language models, which the author says could arrive as early as 2026
@@ -71,16 +53,6 @@ flowchart TD
 ### Why the results come out this way
 
 These are predictions and the author's reasons for them, not measured findings.
-
-```mermaid
-flowchart TD
-    A["AI runs the whole research loop, many copies"] --> B["More shots at the rare tool-making discoveries"]
-    B --> C["Biology and neuroscience speed up greatly"]
-    D["Experiment latency and serial dependencies"] --> E["Speedup is large but not unlimited"]
-    C --> E
-    F["Human institutions and corruption"] --> G["Poverty gains less certain"]
-    H["AI helps surveillance as much as dissent"] --> I["Democracy needs a deliberate strategy"]
-```
 
 - Biology speeds up. WHY: a small number of broad discoveries (tools, techniques) drive much of progress, few people make them repeatedly, and many sat unnoticed for years, which suggests they are limited by intelligence (authors' explanation)
 - The speedup stays bounded. WHY: cells and trials take their own time and some steps must happen in sequence; intelligence "isn't magic fairy dust" (authors' explanation)

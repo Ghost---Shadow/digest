@@ -29,22 +29,6 @@
 5. **Democratic leadership:** a coalition that shares chips, coordinates risk rules, defense and benefits, and rejects AI-enabled repression
 - Anthropic says it is releasing legislative and policy proposals and will back them financially
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Capability outruns policy"] --> B["Binding safety testing"]
-    A --> C["Jobs and tax policy"]
-    A --> D["Faster approval of benefits"]
-    A --> E["Civil liberty limits"]
-    A --> F["Coalition of democracies"]
-    B --> G["Act while the window is open"]
-    C --> G
-    D --> G
-    E --> G
-    F --> G
-```
-
 ### Model
 
 - None. The safety rules apply to frontier models above a compute threshold
@@ -61,15 +45,6 @@ flowchart TD
 ### Why the results come out this way
 
 The author's claims and reasons, not measured findings.
-
-```mermaid
-flowchart TD
-    A["Rules written before risks are clear"] --> B["Cost without much protection"]
-    C["Risks now visible"] --> D["Binding rules can be targeted"]
-    E["AI makes many more drug candidates"] --> F["Slow approval pipeline jams"]
-    G["AI is a general substitute for labor"] --> H["Growth with possible lasting job loss"]
-    I["AI becomes the main source of military power"] --> J["Allies must pool and restrict it"]
-```
 
 - Earlier advice was cautious and transparency-only. WHY: it was hard to know the shape of the risks, and rigid early rules can miss them, as happened within Anthropic's own scaling policy (authors' explanation)
 - Binding rules are now justified. WHY: evidence of dangerous capability has arrived and progress is too fast to wait (authors' explanation)

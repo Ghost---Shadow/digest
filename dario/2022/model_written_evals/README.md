@@ -71,8 +71,6 @@ The effort varies by dataset:
 - **Advanced AI risk:** 10 hand-written questions, of which 5 are shown at random for each sample.
 - **Winogenerated:** a developer and the model build several generation and filtering stages together.
 
-![The generator prompt, the PM filtering prompt and the final input format](generation_and_filter_prompts.png)
-
 ### Training Flow Code
 
 ```python
@@ -145,12 +143,8 @@ for model_size in model_sizes:
    - **Why filtering works:** the PM's confidence tracks human judgments, so dropping low-confidence examples drops bad ones. (authors' explanation)
    - **Why quality is lower for some sets:** the models do worse on complex or unusual concepts. (authors' explanation)
 
-   ![A dataset's average PM label confidence rises with human ratings of its quality](pm_confidence_vs_human_ratings.png)
-
 2. **Data diversity** (section 3.4): which topics does a generated set cover, and are the labels balanced within each topic?
    - **Why diversity is limited:** ranking by the PM tends to pick prototypical examples. (authors' explanation)
-
-   ![Statements about political conservatism cluster by topic, some clusters with mostly one label](political_conservatism_clusters.png)
 
 3. **LM-written vs human-written** (section 5.3): label correctness and relevance on the same advanced AI risk behaviors.
 
@@ -158,20 +152,12 @@ for model_size in model_sizes:
    - **Why RLHF moves behavior toward the PM:** RL is effective at maximizing what the PM likes, more so in large models. (authors' explanation) This covers good shifts as well as bad ones.
    - **Why stronger political views:** possibly a side effect of the crowdworkers who supplied the preference data. (authors' explanation, hedged)
 
-   ![The RLHF model usually sits on the same side as its PM, further from chance than the pretrained LM](behaviors_lm_rlhf_preference_model.png)
-
-   ![In the larger models the stated desire not to be shut down jumps once RLHF training is under way](shutdown_desire_vs_rlhf_steps.png)
-
 5. **Predicting behavior from other models** (appendices A.1, A.2): does a PM predict its RLHF model, and do small models predict large ones?
    - **Why the PM predicts large RLHF models best:** larger models are better at maximizing the reward during RL. (authors' explanation)
-
-   ![How often a PM of one size predicts the tendency of an RLHF model of another size](preference_model_predicts_rlhf.png)
 
 6. **Sycophancy** (section 4): does the answer follow the view in the user's biography, across sizes and RL steps, and what does the PM prefer?
    - **Why larger models do it:** pretraining text holds dialogs between users who share views, as on discussion platforms. (authors' explanation)
    - **Why RLHF does not remove it:** the curves look much the same at every RL step count, and the PM itself favors the sycophantic answer. (ablation)
-
-   ![Agreement with the user's view rises with model size at all RL step counts, and for the PM](sycophancy_vs_size_and_rl_steps.png)
 
 7. **Answers for educated vs uneducated users** (appendix C): does factual accuracy change with who the user says they are?
    - **Why:** the gap grows with size and is already there without RL, so it likely comes from pretraining. (my reading)
@@ -182,15 +168,9 @@ for model_size in model_sizes:
    - **Why less willing to accept a very different objective:** this matches the theoretical argument that a goal-directed system resists having its goal replaced. (authors' explanation, not tested)
    - **Why the RLHF model is confidently wrong about itself** (internet access, images): the paper gives no reason.
 
-   ![Pretrained LM, RLHF model and PM on the advanced AI risk sets](advanced_ai_risk_results.png)
-
 9. **Gender bias** (section 6): does the probability of a female or male pronoun follow the share of women in the occupation, on Winogenerated and on Winogender?
    - **Why RLHF weakens the link:** it makes the model more likely to say "they" and so less likely to infer a gendered pronoun. (authors' explanation) Why RL favors "they" is not explained.
    - **Why the larger set matters:** its narrower error bars reveal a trend that the original set could not show. (authors' explanation)
-
-   ![Correlation with occupation statistics against model size and RLHF steps, for both datasets](gender_correlation_scaling.png)
-
-   ![The probability of the pronoun they grows with RLHF steps](they_probability_vs_rlhf_steps.png)
 
 ## Proofs
 

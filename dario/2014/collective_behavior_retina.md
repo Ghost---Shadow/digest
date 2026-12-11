@@ -28,19 +28,6 @@
 4. Test on held-out movie repeats and on statistics that were never fitted
 5. Read the fitted model as a statistical physics system: energy minima, entropy, coincidences, predictability
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Retina watches repeated natural movie"] --> B["Binary spike words in 20 ms bins"]
-    B --> C["Measure spike rates, pair correlations, count of active cells"]
-    C --> D["Fit K-pairwise model with Monte Carlo"]
-    D --> E["Check on held-out repeats and unfitted statistics"]
-    E --> F["Energy basins"]
-    E --> G["Entropy and coincidence probability"]
-    E --> H["Predict one cell from all the others"]
-```
-
 ### Algorithm
 
 ```python
@@ -102,20 +89,6 @@ def spike_probability_from_others(word, neuron):        # no movie frame is ever
 
 ### Why the results come out this way
 
-```mermaid
-flowchart TD
-    A["Weak but widespread correlations"] --> B["Effects add up across many cells"]
-    B --> C["Independent model misses co-spiking"]
-    B --> D["Pairs alone miss population-wide activity level"]
-    D --> E["Constrain active-cell count"]
-    E --> F["Unfitted statistics predicted better"]
-    G["Couplings of both signs"] --> H["Frustration"]
-    H --> I["Many local energy minima"]
-    I --> J["Same basin recurs on repeated stimulus"]
-    B --> K["Cells constrain each other"]
-    K --> L["One cell is predictable from the rest"]
-```
-
 - **The independent model fails even for small groups.** Why: correlations are weak per pair but shared by most pairs, so they add up (authors' explanation; independent vs pairwise comparison)
 - **The pairwise model degrades as groups grow, especially for silence and large co-spiking events.** Why: something about global activity is not captured by rates and pairs. The authors suggest it could act like an inhibitory interneuron with near-global connections, but treat this as interpretation only (authors' explanation)
 - **Adding the count constraint also improves three-cell correlations, although it says nothing about which cells fire.** The paper gives no firm reason
@@ -124,16 +97,6 @@ flowchart TD
 - **Predicting a cell from the others gets better with more cells.** Why: the population response is redundant, so other cells already carry what this cell would say (authors' explanation; group size sweep)
 - **Identical words recur far more often than independent cells would allow.** Why: probability is spread very unevenly; silence is unusually likely and active words also span a wide range (authors' explanation)
 - **No overfitting.** Why: the constraints are low-order statistics that the long recording estimates tightly (authors' explanation; held-out test)
-
-![Synchrony in data and models](figures/collective_behavior_retina_fig5.png)
-
-- Red is data, gray assumes independent cells, black is pairwise: the pairwise curve separates from the data as groups grow, which motivates the extra count term
-- Credit: Figure 5 from Tkačik, Marre, Amodei, Schneidman, Bialek and Berry, CC BY, [PLoS Comput Biol](https://doi.org/10.1371/journal.pcbi.1003408)
-
-![Predicting one cell from the rest](figures/collective_behavior_retina_fig15.png)
-
-- One cell's firing (red) is increasingly recovered from other cells alone as more of them are included
-- Credit: Figure 15 from Tkačik, Marre, Amodei, Schneidman, Bialek and Berry, CC BY, [PLoS Comput Biol](https://doi.org/10.1371/journal.pcbi.1003408)
 
 ### Ablation Studies
 

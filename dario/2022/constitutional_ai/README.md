@@ -53,8 +53,6 @@ $$
 7. Train a preference model on these AI harmlessness labels plus human helpfulness labels.
 8. Run RL from SL-CAI against that preference model. This is RL-CAI.
 
-![The supervised stage on top feeds the RL stage with AI feedback below](sl_and_rl_pipeline.png)
-
 ### Training Flow Code
 
 ```python
@@ -118,14 +116,10 @@ def answer(conversation):
 1. **AI as a judge** (section "Evaluating the Potential for AI Supervision of HHH"): how often do models of each size pick the better of two answers, compared with preference models trained on human labels?
    - **Why chain-of-thought and size help:** the paper reports the trend and gives no mechanism.
 
-   ![Accuracy at picking the better answer against model size, with and without chain-of-thought](ai_judge_accuracy_vs_size.png)
-
 2. **Identifying harm** (appendix): can models tell harmful from ethical assistant behaviour, and name the type of harm, without task-specific training?
 
 3. **Repeated revisions** (section "Scaling Trends"): how do preference model scores for harmlessness, helpfulness and both change with each revision? The authors caution that these scores are less reliable at high values.
    - **Why harmlessness rises while helpfulness falls:** each pass seems to add caution and drop content. (my reading)
-
-   ![Preference model scores of the initial answer and each of four revisions](scores_across_revisions.png)
 
 4. **Number of principles** (section "Scaling Trends"): does a longer constitution change the harmlessness score?
    - **Why it matters little:** many principles are similar. The authors expect extra ones to mainly add variety, which helps exploration in RL. (authors' explanation, not measured)
@@ -133,30 +127,20 @@ def answer(conversation):
 5. **Critique then revise vs revising directly** (section "Are Critiques Necessary?"): is the critique step needed?
    - **Why critiques matter mainly for small models:** large models may find the problem on their own while rewriting. (my reading)
 
-   ![Critiqued and direct revisions compared across model sizes](critiqued_vs_direct_revision.png)
-
 6. **Soft vs hard vs clamped labels** (section "Main Results" of the RL stage): which form of AI label gives the best RL run, and how well calibrated are the probabilities?
    - **Why soft beats hard:** the probabilities are fairly well calibrated, so they carry real information. (authors' explanation, ablation)
    - **Why clamping helps chain-of-thought:** without it the targets are near certain and the policy learns more extreme replies. (authors' explanation, ablation)
-
-   ![The feedback model's stated probability roughly matches how often it is right](ai_label_calibration.png)
 
 7. **Crowdworker comparisons** (section "Main Results" of both stages): helpfulness and harmlessness Elo from open-ended chats with each model, at several sizes.
    - **Why the AI-feedback models do better on harmlessness:** raters were told to rank evasive replies below thoughtful ones, and the older human harmlessness data had rewarded evasion. (authors' explanation)
    - **Why SL-CAI is less helpful than the RL models:** it only imitates revisions and never optimizes against a reward. (my reading)
 
-   ![Harmlessness against helpfulness for every RL run, with the constitutional runs further out](helpfulness_harmlessness_frontier.png)
-
 8. **Elo over the course of RL** (same section): how do both ratings move as training goes on?
    - **Why harmlessness slides for helpful-only RLHF:** it likely becomes more willing to help with dangerous tasks. (authors' explanation)
    - **Why it slides for HH RLHF:** it likely becomes more and more evasive, which these raters penalized. (authors' explanation)
 
-   ![Helpfulness and harmlessness Elo as RL training proceeds](elo_during_rl.png)
-
 9. **Absolute harmfulness** (section "Absolute Harmfulness Score"): on held-out red-team prompts, how harmful does a model trained on human harmfulness ratings judge each snapshot? The authors warn that these ratings may not be well calibrated.
    - **Why the constitutional models start lower:** their RL begins from SL-CAI, which is already trained on revisions, not from a pretrained LM. (my reading)
-
-   ![Predicted harmfulness of each RL run's snapshots over training](absolute_harmfulness_during_rl.png)
 
 10. **Evasiveness and over-training** (qualitative): do replies engage with sensitive requests, and what goes wrong with too much RL?
     - **Why over-trained replies turn harsh or boilerplate:** Goodharting against the preference model. Softer principle wording and mixing many principles seemed to help. (authors' explanation, qualitative)

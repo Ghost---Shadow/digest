@@ -27,20 +27,6 @@
 4. Check how completely the receptive fields cover visual space
 5. Map the spatial arrangement of cell types
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Dense multielectrode array"] --> C["Hundreds of overlapping ganglion cells at once"]
-    B["Mostly automated spike sorting"] --> C
-    C --> D["Labeling and imaging estimate completeness"]
-    C --> E["Receptive field coverage of visual space"]
-    D --> F["Near-complete population"]
-    E --> F
-    F --> G["Spatial layout of cell types"]
-    F --> H["Cells with no measurable receptive field"]
-```
-
 - Companion papers by the same group that cite this work describe a 252-electrode array with 30 µm spacing ([arXiv 1207.6319](https://arxiv.org/abs/1207.6319)), covering a `450 x 450` µm patch with about 200 ganglion cells ([arXiv 1306.3061](https://arxiv.org/abs/1306.3061))
 
 ### Algorithm
@@ -60,14 +46,6 @@ flowchart TD
 - **Unmapped cells:** reliability of responses in cells with no measurable receptive field
 
 ### Why the results come out this way
-
-```mermaid
-flowchart TD
-    A["Dense electrodes and automated sorting"] --> B["Nearly all cells captured"]
-    B --> C["Cell type layouts can be mapped"]
-    B --> D["Unusual cells are not lost from the sample"]
-    D --> E["Group without measurable receptive field"]
-```
 
 - **Nearly complete recording.** Why: the combination of array density and automated sorting (authors' explanation, from the abstract)
 - **A new group of cells becomes visible.** Why: near-completeness is what allowed it (authors' explanation, from the abstract)

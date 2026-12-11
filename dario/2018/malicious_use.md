@@ -20,24 +20,6 @@
 
 ## How does it solve it?
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Security-relevant properties of AI"] --> B["Existing threats expand"]
-    A --> C["New threats appear"]
-    A --> D["Character of threats changes"]
-    B --> E["Digital, physical and political security"]
-    C --> E
-    D --> E
-    E --> F["Four recommendations"]
-    E --> G["Four priority research areas"]
-    F --> H["Attack vs. defense balance (left open)"]
-    G --> H
-```
-
-- In the paper: Figure 1 shows image recognition error falling over the years and Figure 2 shows generated faces getting more realistic, both to motivate how fast capabilities grow ([arXiv](https://arxiv.org/abs/1802.07228))
-
 ### Process
 
 1. Workshop at the University of Oxford in **February 2017** (AI safety, drones, cybersecurity, autonomous weapons, counterterrorism)
@@ -90,17 +72,6 @@ flowchart TD
 ### Why the results come out this way
 
 There are no measured results. This section is the report's causal argument for how threats change.
-
-```mermaid
-flowchart LR
-    A["Efficient, scalable, easy to copy"] --> B["More actors, more attacks, more targets"]
-    A --> C["No more trade-off between scale and tailoring"]
-    C --> D["Effective, finely targeted attacks"]
-    E["Can exceed human ability"] --> F["Attacks humans could not carry out"]
-    G["AI has its own vulnerabilities"] --> F
-    H["Anonymity and distance"] --> I["Harder attribution, more willing attackers"]
-    J["Physical defense is costly, attack tools are widespread"] --> K["Defense gap in the near term"]
-```
 
 - **Existing threats grow:** tasks that needed skilled labor become cheap, repeatable and easy to spread (authors' explanation)
 - **New threats appear:** AI can do things people cannot, such as steering swarms or mimicking voices, and deployed AI can be fooled in new ways (authors' explanation)

@@ -27,18 +27,6 @@
 5. Shuffle each cell's spike train across repeats to separate noise from stimulus correlations
 6. Build a 240-channel array for still larger models
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Spikes from 40+ neighbouring cells"] --> B["Fit Ising model per stimulus type"]
-    B --> C["Energy basins"]
-    C --> D["Mutual information with shape shown"]
-    A --> E["Shuffle each cell across repeats"]
-    E --> F["Noise versus stimulus correlation"]
-    B --> G["Compare landscape with simulated networks"]
-```
-
 ### Algorithm
 
 ```python

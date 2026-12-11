@@ -29,17 +29,6 @@
 6. Savings get reinvested in bigger models, so frontier AI still needs millions of chips, likely in 2026-2027
 7. Export controls decide between a **bipolar** world (China also has millions of chips) and a **unipolar** one (only the US and allies do)
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Cheaper training per unit of capability"] --> B["Labs reinvest savings in larger models"]
-    B --> C["Frontier still needs millions of chips"]
-    C --> D{"Can China get them?"}
-    D -->|"yes"| E["Bipolar world"]
-    D -->|"no (controls enforced)"| F["Unipolar world, lead can compound"]
-```
-
 ### Model
 
 - None built. Footnote: the author takes no position on reports that DeepSeek distilled Western models
@@ -57,16 +46,6 @@ flowchart TD
 ### Why the results come out this way
 
 The author's explanations, not new measurements.
-
-```mermaid
-flowchart TD
-    A["Steady algorithm and hardware gains"] --> B["Cheaper model of a given level over time"]
-    C["Strong engineering at DeepSeek"] --> B
-    B --> D["DeepSeek-V3 is on trend"]
-    E["Reinforcement learning stage is early and small"] --> F["Large gains for little money"]
-    F --> G["Several labs can ship reasoning models"]
-    H["Millions of chips are hard to smuggle"] --> I["Controls bind at large scale"]
-```
 
 - DeepSeek trained a strong model cheaply. WHY: costs for a given capability fall steadily, its engineers made real efficiency gains, and it was compared with older US models (authors' explanation)
 - R1 matched an early reasoning model. WHY: the reinforcement learning stage was new, so a small spend still bought a large gain; this crossover is temporary (authors' explanation)

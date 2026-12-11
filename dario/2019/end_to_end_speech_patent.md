@@ -28,23 +28,6 @@
 5. Compute the CTC gradient on the GPU from a forward and a backward matrix (claims 12 and 17)
 6. Update the weights by back-propagation
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Raw audio and noisy transcripts"] --> B["Align, cut into short utterances, filter bad ones"]
-    B --> C["Add noise to some utterances"]
-    C --> D["First epoch: short to long (SortaGrad)"]
-    D --> E["Convolutions over time and frequency"]
-    E --> F["Recurrent layers with sequence-wise batch norm"]
-    F --> G["Character probabilities"]
-    G --> H["CTC loss and gradient on the GPU"]
-    H --> I["Synchronous SGD across GPUs"]
-    I --> E
-```
-
-- In the patent: [FIG. 1](https://patents.google.com/patent/US10332509B2/en) shows the architecture, FIG. 11-12 the GPU CTC passes, FIG. 13 the data pipeline (figures not copied: no Creative Commons licence)
-
 ### Algorithm
 
 ```python
@@ -112,19 +95,6 @@ def ctc_gradient_on_gpu(char_log_probs, transcripts):
 - **Benchmarks:** against `Deep Speech 1` and humans on read, accented, noisy and Mandarin speech
 
 ### Why the results come out this way
-
-```mermaid
-flowchart LR
-    A["Long utterances first"] --> B["Large gradients"]
-    B --> C["Unstable recurrent state"]
-    D["Short utterances first"] --> E["Stable early training"]
-    F["Bigram outputs"] --> G["Shorter output sequence"]
-    G --> H["Larger stride and fewer recurrent steps"]
-    I["More and varied data"] --> J["Covers more accents and noise"]
-    J --> K["Lower error"]
-    L["Bigger model"] --> M["Uses more of the patterns in the data"]
-    M --> K
-```
 
 - SortaGrad improves training stability and error, because long utterances tend to have larger gradients and can make RNN states explode early (authors' explanation, with ablation)
 - BatchNorm helps deep networks more than shallow ones: shown by ablation, no reason given

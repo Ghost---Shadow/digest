@@ -29,22 +29,6 @@
 5. Roll tasks up into occupations and categories; join wage and "Job Zone" (preparation level) data
 6. Separately label each conversation's skills and collaboration pattern
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Claude.ai conversations"] --> B["Screen: possibly an occupational task?"]
-    H["O*NET task statements"] --> I["Cluster into a 3-level hierarchy"]
-    B --> C["Walk the hierarchy to one task"]
-    I --> C
-    C --> D["Drop rare tasks for privacy"]
-    D --> E["Roll up to occupations"]
-    E --> F["Join wage, Job Zone and workforce data"]
-    A --> G["Label skills and collaboration pattern"]
-```
-
-- In the paper: [Figure 1](https://arxiv.org/abs/2503.04761) shows the framework, Figure 9 part of the task hierarchy
-
 ### Algorithm
 
 ```python
@@ -94,16 +78,6 @@ def count_by_occupation(conversations_per_task):
 - **Dataset composition:** how much is work, coursework or personal use
 
 ### Why the results come out this way
-
-```mermaid
-flowchart TD
-    A["Model is strong at text and code, outputs text only"] --> B["Use concentrates in software and writing"]
-    C["Task needs physical manipulation"] --> D["Little use in manual jobs"]
-    E["Regulation, sensitive data, readiness barriers"] --> F["Little use at the top of wage and training"]
-    C --> F
-    G["A job mixes many kinds of task"] --> H["AI touches parts of jobs, rarely most of one"]
-    A --> H
-```
 
 - **Software and writing dominate:** they match what the model does well; for media jobs, the prevalence of marketing and writing (authors' explanation); software dominance is also tied here to this platform's users (my reading)
 - **Little use in physical occupations:** they need manipulation of the environment (authors' explanation)

@@ -48,15 +48,11 @@ $$
 - LayerNorm ignores the scale of its input, so the softmax denominator does not change the output. It only changes the activations seen before LayerNorm, which are the ones interpreted.
 - The same invariance scales a squashed vector back up.
 
-![Neuron-aligned features pass through, while a fully spread-out vector is squashed by SoLU and restored by LayerNorm](solu_layernorm_suppression.png)
-
 ## Training Flow
 
 ### Training Flow Steps
 
 1. Start from the suspected cause of polysemantic neurons: the model packs more features than it has neurons (superposition).
-
-   ![Polysemanticity appears when features do not line up with neurons, and is unavoidable under superposition](polysemanticity_vs_superposition.png)
 
 2. Replace the MLP activation of a standard transformer with SoLU followed by LayerNorm, keeping everything else.
 3. Train SoLU and baseline models at each size, with no hyperparameter search for either.
@@ -97,8 +93,6 @@ The model runs like any transformer. The procedure the paper adds is reading its
 1. Run text through the model and record neuron activations **before** the LayerNorm.
 2. For a neuron, collect the snippets where it fires hardest (typically 20), shaded by strength.
 
-   ![An evaluator sees the snippets a neuron fires on, here all-caps text](evaluator_dataset_examples.png)
-
 3. A person, not knowing which model the neuron came from, spends 1 to 2 minutes looking for one rule that explains at least 80% of the strongest firings.
 4. In a one-layer model, check the rule against which output tokens the neuron raises.
 
@@ -127,8 +121,6 @@ def blinded_neuron_study(solu_model, baseline_model, neurons_per_model=60):
    - **Why plain SoLU does worse, more so when large:** less superposition means fewer usable features. (authors' explanation, preliminary)
    - **Why LayerNorm repairs it:** it likely lets superposition back in through small activations. (authors' explanation)
 
-   ![SoLU and baseline loss curves per size, and the matching model-size multiplier](training_loss_and_size_multiplier.png)
-
 2. **Downstream tasks:** accuracy of both models on the evals listed above, at each size.
    - **Why they track each other:** consistent with the matching loss. No reason is given for the few tasks that differ.
 
@@ -137,9 +129,7 @@ def blinded_neuron_study(solu_model, baseline_model, neurons_per_model=60):
    - **Why the gain shrinks in the 64-layer model:** unknown. Its concepts may be too sophisticated to read in minutes, or depth or optimization may interfere. (authors' explanation, speculative)
    - The authors later grew pessimistic about this metric: top examples say little about weaker activations.
 
-   ![Fraction of neurons suggesting an interpretation, by model size](interpretable_neuron_fraction.png)
-
-4. **LayerNorm without SoLU:** is the interpretability change due to SoLU or to the extra LayerNorm? (Shown in the figure above.)
+4. **LayerNorm without SoLU:** is the interpretability change due to SoLU or to the extra LayerNorm?
    - **Why both are needed:** the LayerNorm alone accounts for only part of the change. (ablation)
 
 5. **Annotator differences:** does the effect depend on who judges?
@@ -148,20 +138,10 @@ def blinded_neuron_study(solu_model, baseline_model, neurons_per_model=60):
 6. **One-layer neurons:** do the dataset examples agree with the tokens the neuron promotes?
    - **Why this check is possible here:** with one layer, a neuron's only effect is a direct, nearly linear one on the output logits. (authors' explanation)
 
-   ![A base64 neuron: it fires on encoded text and promotes mixed-case fragments over English words](base64_neuron.png)
-
 7. **Features by depth** (informal): what do neurons in large models respond to in early layers (turning tokens into words), middle layers (abstract ideas) and late layers (turning words back into tokens)? Also neuron splitting and families.
-
-   ![Early layers: separate neurons for the word "die" in Afrikaans, German and Dutch](early_layer_die_neurons.png)
-
-   ![Middle layers: a neuron for numbers that count people](middle_layer_people_count_neuron.png)
-
-   ![Late layers: neurons that fire on one token and promote the next piece of the word](late_layer_retokenization_neurons.png)
 
 8. **Effect of LayerNorm on meaning:** how often do examples contradict a neuron's apparent meaning, before and after LayerNorm, across activation levels? About 1,000 examples were hand-labeled for one neuron.
    - **Why weak activations are less clean after LayerNorm:** it scales up features that are not aligned with neurons. (authors' explanation, informal and not blinded)
-
-   ![Unrelated examples among weak activations, before and after LayerNorm](layernorm_inconsistent_examples.png)
 
 ## Proofs
 

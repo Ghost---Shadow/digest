@@ -20,22 +20,6 @@
 
 ## How does it solve it?
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Images, video, image-text, math as token sequences"] --> B["Train Transformers of many sizes with one recipe"]
-    B --> C["Fit loss = constant + power law vs model size and compute"]
-    C --> D["Constant: read as entropy of the data"]
-    C --> E["Power-law part: read as KL gap still to close"]
-    B --> F["Best size at each compute budget"]
-    B --> G["Finetune image models on ImageNet"]
-    B --> H["Test math models on harder problems"]
-```
-
-- In the paper: [Figure 2](https://arxiv.org/abs/2010.14701) shows optimal model size against compute for every domain
-- In the paper: [Figure 11](https://arxiv.org/abs/2010.14701) shows ImageNet finetuning, pretrained against from scratch
-
 ### Experimental flow
 
 1. Turn each domain into a token sequence: raw RGB pixels at 8x8, 16x16, 32x32; VQ codes for 64x64 images and 16-frame video; text plus pixels; math as characters
@@ -112,17 +96,6 @@ def analyse_domain(training_runs):
 - **Math dataset size:** best loss vs number of training tokens, with a fixed large model
 
 ### Why the results come out this way
-
-```mermaid
-flowchart TD
-    A["Larger pretrained model"] --> B["Captures more of the last few bits of the data"]
-    B --> C["Downstream classification keeps improving after generative loss flattens"]
-    D["Tiny model, very long context"] --> E["Hard to attend or use positions"]
-    E --> F["Falls behind the power law on images and video"]
-    G["Larger math model"] --> H["Lower training loss"]
-    H --> I["Better extrapolation"]
-    J["Optimizer needs more than one pass in small models"] --> K["Compute trend and dataset trend appear to clash"]
-```
 
 - **ImageNet finetuning keeps improving** while the generative loss levels off: semantic information sits in the last bits near the entropy floor, and pretraining acts as a strong regularizer (authors' explanation). Evidence for the effect: from-scratch models overfit where pretrained ones keep improving (ablation)
 - **Smallest models do worse than the trend** on high-resolution images and video: their context is about as long as their parameter count, so they struggle to attend to it or use positional embeddings (authors' explanation, stated as speculation)

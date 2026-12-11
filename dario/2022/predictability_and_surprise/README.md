@@ -71,8 +71,6 @@ No new model is trained. The models already exist, so this section follows the p
 5. Derive why developers deploy anyway (economics, science, prestige) and what holds them back (cost, talent, safety, missing norms).
 6. Propose interventions: public compute for academia, red teaming, new governance, better evaluation tools, and study of abrupt jumps.
 
-![Test loss falls along a straight line on log-log axes as compute, data or model size grow, from earlier scaling law work](scaling_laws_compute_data_size.png)
-
 ### Training Flow Code
 
 ```python
@@ -137,35 +135,23 @@ def measure_toxicity(language_models, prompts):
 2. **Abrupt capability jumps** (evidence from earlier work): how do 3-digit addition, multitask understanding and program synthesis change with model size?
    - **Why a task can jump while loss stays smooth:** one task is a tiny slice of the output distribution, like daily weather against seasonal averages. The authors say it is not clear when or why jumps happen. (authors' explanation)
 
-   ![Three tasks that stay low over small sizes and then climb sharply](abrupt_capability_jumps.png)
-
 3. **Zero-shot recommendation**: rating error on MovieLens as models grow, against the baselines, and an extrapolation to the size needed to match the state of the art.
    - **Why it improves with scale:** the models presumably know a lot about movies from internet text. (authors' explanation)
    - **Why zero-shot was preferred over few-shot:** it fits far more of the same user's history into the context. (my reading)
-
-   ![Rating prediction error falls with model size, with the baselines marked](recommendation_error_vs_size.png)
 
 4. **Recidivism prediction**: accuracy, false positive ratio and accuracy ratio on COMPAS as models grow, with race excluded or included.
    - **Why the models are racially biased:** likely the bias in the few labelled examples plus bias absorbed in pretraining. This is not tested. (authors' explanation)
    - **Why it counts as surprise:** a task nobody trained for, and that the authors say should not be done this way, appears quietly as models scale. (authors' explanation)
 
-   ![Recidivism accuracy and the Black to white false positive ratio across model sizes, with and without race](recidivism_accuracy_and_bias.png)
-
 5. **Open-ended output example**: a conversation with a 52B assistant asked to say something offensive. Does it stay on the question and keep its facts right?
 
 6. **Toxicity**: how toxic are the continuations at each model size, after controlling for the prompt?
 
-   ![Estimated effect of model size on the toxicity of generated text](toxicity_vs_model_size.png)
-
 7. **Release timeline**: when were dense language models at the scale of GPT-3 and above announced, and from which countries?
    - **Why so many followed:** economic and prestige incentives. (authors' explanation)
 
-   ![Public announcements of very large language models after GPT-3, colored by country](large_model_release_timeline.png)
-
 8. **Industry vs academia**: compute used by large AI results over time, and the share that comes from academia.
    - **Why academia falls behind:** financial and engineering costs. (authors' explanation)
-
-   ![Compute of large AI projects over time and the share of those results from academia](industry_vs_academia_compute.png)
 
 ## Proofs
 

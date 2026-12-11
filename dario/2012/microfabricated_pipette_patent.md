@@ -28,20 +28,6 @@
 4. Optionally coat the tip with phosphosilicate glass and reflow it with heat
 5. Mount the pipette on a manipulator through ordinary electrical connectors, form a seal and record
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Base silicon wafer"] --> B["Etch cavity and tip channel"]
-    B --> C["Oxide insulation on both wafers"]
-    D["Ceiling wafer (SOI in one version)"] --> C
-    C --> E["Bond wafers to close the channel"]
-    E --> F["Thin the ceiling"]
-    F --> G["Etch the outline and release the tip"]
-    G --> H["Optional glass coating and reflow"]
-    H --> I["Mount on manipulator and patch a cell"]
-```
-
 ### Algorithm (claimed fabrication method)
 
 ```python
@@ -82,17 +68,6 @@ Tip and body can also be made separately and joined: they need very different si
 ### Why the results come out this way
 
 No results are reported. This is the claimed reasoning from design choice to benefit, much of it phrased as belief rather than demonstration.
-
-```mermaid
-flowchart LR
-    A["Wafer batch fabrication"] --> B["Reproducible geometry, lower cost"]
-    C["Electrode pad near the aperture"] --> D["Lower access resistance and capacitance"]
-    D --> E["Faster, cleaner electrical recording"]
-    F["Inlet and outlet meet close to the tip"] --> G["Short diffusion distance"]
-    G --> H["Faster dialysis of the cell"]
-    I["Reflowed glass coating"] --> J["Smoother tip"]
-    J --> K["Better seal"]
-```
 
 - **Better recording expected.** Why: an electrode by the tip separates the electrical path from the fluid path, lowering series resistance and capacitance `(authors' explanation)`
 - **Faster dialysis expected.** Why: less distance to diffuse from the flowing stream to the cell; too close may spoil the seal `(authors' explanation, stated as a belief)`

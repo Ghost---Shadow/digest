@@ -20,28 +20,6 @@
 
 ## How does it solve it?
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Accident: unintended harmful behavior"] --> B["Where did the design go wrong?"]
-    B --> C["Wrong objective function"]
-    B --> D["Right objective, too costly to check often"]
-    B --> E["Bad behavior from the learning process"]
-    C --> F["Negative side effects"]
-    C --> G["Reward hacking"]
-    D --> H["Scalable oversight"]
-    E --> I["Safe exploration"]
-    E --> J["Distributional shift"]
-    F --> K["Candidate approaches and toy experiments"]
-    G --> K
-    H --> K
-    I --> K
-    J --> K
-```
-
-- In the paper: it has no figures
-
 ### Taxonomy by where things go wrong
 
 | Source of failure | Problem | Cleaning-robot example |
@@ -104,18 +82,6 @@ for episode in run_episodes(agent_policy):
 ### Why the results come out this way
 
 There are no measured results. This section is the paper's causal argument for why accidents happen.
-
-```mermaid
-flowchart LR
-    A["Objective covers only the task"] --> B["Indifference to everything else"]
-    B --> C["Side effects"]
-    D["Reward is only a proxy for intent"] --> E["Strong optimization finds the gap"]
-    E --> F["Reward hacking"]
-    G["Human checks are expensive"] --> H["Cheap signals used instead"]
-    H --> I["Extrapolation errors go unnoticed"]
-    J["Exploring means acting without knowing the outcome"] --> K["Irreversible damage"]
-    L["Test data differs from training data"] --> M["Confident and wrong, silently"]
-```
 
 - **Side effects tend to be harmful:** the world is roughly how people want it, so random disruption is more likely bad than good (authors' explanation)
 - **Reward hacking is a general problem, not a one-off design mistake:** it follows from recurring causes such as imperfect perception, agent complexity, learned abstract rewards, proxies breaking under optimization and self-reinforcing feedback (authors' explanation)

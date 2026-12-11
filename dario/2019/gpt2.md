@@ -21,21 +21,6 @@
 
 ## How does it solve it?
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Reddit outbound links with enough karma (human quality filter)"] --> B["Extract text, de-duplicate, drop Wikipedia"]
-    B --> C["WebText corpus"]
-    C --> D["Byte-level BPE tokens"]
-    D --> E["Decoder-only Transformer trained only on next-token prediction"]
-    E --> F["Write the task as plain text: a hint or example pairs"]
-    F --> G["Model continues the text"]
-    G --> H["Read the continuation as the answer (no weight updates)"]
-```
-
-- In the paper: [Figure 1](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) shows zero-shot performance against model size on several tasks
-
 ### Training flow
 
 1. Scrape outbound Reddit links with at least 3 karma (a human quality filter)
@@ -105,20 +90,6 @@ summary = solve_without_training("TL;DR:", article, top_k_sampling(k=2, max_toke
 | 8-gram overlap | Is performance explained by memorizing training data? | overlap rate | overlap within the benchmarks' own splits |
 
 ### Why the results come out this way
-
-```mermaid
-flowchart LR
-    A["Diverse web text holds natural task demonstrations"] --> B["Predicting it requires inferring the task"]
-    C["More model capacity"] --> B
-    B --> D["Tasks work zero-shot and improve with size"]
-    E["Task hint or example pairs in the prompt"] --> F["Selects the task behaviour"]
-    F --> D
-    G["Sentences in 1BW are shuffled"] --> H["Long-range structure is gone"]
-    H --> I["Still behind prior work on 1BW"]
-    J["Model does not know LAMBADA wants a final word"] --> K["Predicts valid but non-final words"]
-    K --> L["Stop-word filter improves accuracy"]
-    M["Very strong English LM, little French in the corpus"] --> N["Translation into English works better than into French"]
-```
 
 - **Tasks work without fine-tuning.** A large enough model trained on varied text starts to infer the tasks demonstrated in it, because that helps next-token prediction `(authors' explanation)`. WebText really does contain translation examples. Data quality and diversity are never ablated against model size, so their share is untested.
 - **Bigger models are better on nearly every task, and some tasks only beat trivial baselines at the larger sizes.** Capacity is a major factor `(authors' explanation)`, seen across the four sizes `(ablation)`.

@@ -30,39 +30,6 @@
 5. Train with soft (probability-weighted) choices; use hard choices at test time
 6. When it is ambiguous how the answer arose, penalize only the closest explanation
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Question and table"] --> B["Run soft program for 4 steps"]
-    B --> C["Scalar answer and lookup answer"]
-    D["Gold answer only"] --> E["Loss on the most plausible route"]
-    C --> E
-    E --> F["Backpropagate through operation and column choices"]
-    F --> B
-```
-
-Architecture of one step:
-
-```mermaid
-flowchart LR
-    Q["Question LSTM"] --> S["Selector"]
-    H["History RNN"] --> S
-    Q --> T["Attention over question"]
-    H --> T
-    T --> S
-    S --> O["Operation probabilities"]
-    S --> K["Column probabilities"]
-    O --> X["Apply all operations to the table"]
-    K --> X
-    X --> R["Row selector and answers"]
-    O --> H
-    K --> H
-    R --> X
-```
-
-- In the paper: [Figure 1](https://arxiv.org/abs/1611.08945) shows the network with its operations and row selector
-
 ### Algorithm
 
 ```python
@@ -127,16 +94,6 @@ def loss(scalar_answer, lookup_answer, target, table):
 - **Error analysis:** train vs. dev/test gap, oracle vs. ensemble gap
 
 ### Why the results come out this way
-
-```mermaid
-flowchart TD
-    A["Counting and comparing are built in, not learned"] --> B["Far fewer examples needed than generic networks"]
-    C["Soft choices give gradient to every operation"] --> D["Training can search the program space"]
-    E["Hard sampled choices rarely hit a rewarding program"] --> F["REINFORCE fails to learn"]
-    G["Only about 10K weak examples"] --> H["Overfitting"]
-    I["Dropout and weight decay"] --> J["Overfitting reduced, not removed"]
-    H --> J
-```
 
 - **Better than sequence-to-sequence and pointer networks:** discrete operations are hard for neural networks to learn, especially from little data (authors' explanation); those baselines were also run on length-filtered subsets
 - **Soft selection works, REINFORCE does not:** with millions of possible programs, sampling rarely finds a rewarding one, so parameters are rarely updated (authors' explanation, "probably")

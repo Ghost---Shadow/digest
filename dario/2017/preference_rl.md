@@ -20,23 +20,6 @@
 
 ## How does it solve it?
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Policy acts in the environment"] --> B["Sample many pairs of short segments"]
-    B --> C["Keep pairs where the reward ensemble disagrees most"]
-    C --> D["Human compares two video clips"]
-    D --> E["Database of comparisons"]
-    E --> F["Fit ensemble of reward predictors"]
-    F --> G["Normalized predicted reward"]
-    G --> H["RL update (A2C or TRPO)"]
-    H --> A
-    F --> C
-```
-
-- In the paper: [Figure 1](https://arxiv.org/abs/1706.03741) shows the loop between policy, reward predictor and human
-
 ### Training flow (three asynchronous processes)
 
 1. The policy acts in the environment and is updated by RL to maximize the **predicted** reward `r_hat(o, a)`
@@ -98,18 +81,6 @@ while training:
 - **Can it teach behaviors that have no reward function?** Hopper backflips, Half-Cheetah on one leg, Enduro keeping alongside cars; labels from the authors; judged by watching the agent
 
 ### Why the results come out this way
-
-```mermaid
-flowchart TD
-    A["Reward learned separately by supervised learning"] --> B["RL reuses it over many cheap environment steps"]
-    B --> C["Little human time needed"]
-    D["Learned reward credits behaviour that leads to success"] --> E["Better shaped than the true reward"]
-    E --> F["Can match or beat RL on the true reward"]
-    G["Reward fit only on early behaviour"] --> H["Policy moves to states the model never saw"]
-    H --> I["Model captures only part of the goal"]
-    I --> J["Policy exploits the gap"]
-    K["Human errors and uneven labeling"] --> L["Human labels often trail the synthetic oracle"]
-```
 
 - **Needs far less human effort than direct human reward.** Why: the reward is fit by supervised learning, then reused on cheap environment interaction (authors' explanation)
 - **Learned reward can do better than the true reward.** Why: perhaps it is better shaped, giving credit to behaviors that typically lead to high reward (authors' explanation)

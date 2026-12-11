@@ -27,19 +27,6 @@
 4. Check that energy and entropy scale with `N`, and extrapolate per-neuron values
 5. Plot entropy against energy, and separately examine the probability of total silence
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Spike words from retina"] --> B["Count active cells per bin"]
-    B --> C["Distribution of the count for groups of size N"]
-    C --> D["Exact energy for each count"]
-    D --> E["Entropy vs energy per neuron"]
-    E --> F["Extrapolate to large N"]
-    B --> G["Probability of silence"]
-    G --> H["Free energy per neuron"]
-```
-
 ### Algorithm
 
 ```python
@@ -84,17 +71,6 @@ def fit_active_count_model(spike_words, group_size, number_of_groups):
 - **Silence:** probability of no spikes and the implied free energy per neuron against group size
 
 ### Why the results come out this way
-
-```mermaid
-flowchart TD
-    A["Weak correlations in almost all pairs"] --> B["Groups co-spike far more than independent cells"]
-    B --> C["Heavy tail in active count"]
-    C --> D["Energy rises slowly with activity"]
-    D --> E["Entropy approaches energy"]
-    F["Silence stays probable as N grows"] --> G["Free energy per neuron near zero"]
-    G --> E
-    E --> H["Diverging heat capacity expected"]
-```
 
 - **Co-spiking is far more common than for independent cells.** Why: pairwise correlations are small but significant in almost all pairs (authors' framing; independent baseline). The paper does not say what causes the correlations
 - **A smooth entropy-energy curve emerges as groups grow.** The authors note this is not obvious, because measured correlations cannot be scaled down with `N` as theoretical models do. No mechanism is given

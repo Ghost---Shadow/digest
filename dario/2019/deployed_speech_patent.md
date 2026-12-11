@@ -29,24 +29,6 @@
 6. Training of that network used minibatches with batch normalization on recurrent pre-activations (claim 1)
 7. Claim 16 is broader: any recurrent layer whose output uses a context of future hidden states
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["User audio streams in"] --> B["Normalize loudness with training-set statistics"]
-    B --> C["Spectrogram frames"]
-    C --> D["Batch Dispatch: group chunks from many users"]
-    D --> E["Convolution layers"]
-    E --> F["Forward-only recurrent layers"]
-    F --> G["Row convolution: small look-ahead"]
-    G --> H["Character probabilities"]
-    H --> I["Pruned beam search with n-gram language model"]
-    I --> J["Transcription"]
-```
-
-- In the patent: [FIG. 7](https://patents.google.com/patent/US10319374B2/en) shows the row convolution with a future context of 2; FIG. 8 the unidirectional transcription method
-- In the patent: FIG. 14 and 15 show batch sizes and latency under load; FIG. 16 compares multiply kernels (figures not copied: no Creative Commons licence)
-
 ### Algorithm
 
 ```python
@@ -104,19 +86,6 @@ def batch_dispatch(incoming_requests, gpu_engine):
 - **Character pruning:** language model lookups and CER with and without pruning
 
 ### Why the results come out this way
-
-```mermaid
-flowchart LR
-    A["One request at a time"] --> B["All weights reloaded from memory for each user"]
-    B --> C["Memory bandwidth limits speed"]
-    D["Batch Dispatch"] --> E["Weights loaded once, shared across users"]
-    E --> F["More arithmetic per byte read"]
-    F --> G["Latency stays low as load rises"]
-    H["Half precision weights"] --> I["Less data to stream"]
-    I --> G
-    J["Prune unlikely characters"] --> K["Far fewer language model lookups"]
-    K --> L["Search fast enough to deploy"]
-```
 
 - Batching helps more as load rises, because work shifts into larger batches that reuse the loaded weights (authors' explanation)
 - Eager batching gives lower end-user latency than waiting, though it computes less efficiently: the patent reports it proved best, with no further mechanism (authors' explanation)

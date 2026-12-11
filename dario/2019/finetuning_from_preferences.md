@@ -20,24 +20,6 @@
 
 ## How does it solve it?
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["GPT-2 774M (frozen reference)"] --> B["Sample 4 continuations per context"]
-    B --> C["Human picks the best"]
-    C --> D["Train reward model (GPT-2 plus score head)"]
-    A --> E["Policy model (copy of GPT-2)"]
-    E --> F["Generate a response"]
-    F --> G["Reward = score minus KL penalty"]
-    D --> G
-    G --> H["PPO update"]
-    H --> E
-    E -->|"online only: new samples to label"| C
-```
-
-- In the paper: [Figure 1](https://arxiv.org/abs/1909.08593) shows reward model training and policy training
-
 ### Training flow
 
 1. Sample a context and four continuations from the pretrained model
@@ -125,19 +107,6 @@ for step in range(num_ppo_batches):
 - **How reliable are labels?** Agreement among labelers, among authors, and between the two
 
 ### Why the results come out this way
-
-```mermaid
-flowchart TD
-    A["Reward model is valid only near text it was trained on"] --> B["KL penalty keeps the policy near GPT-2"]
-    B --> C["Text stays fluent and on topic"]
-    A --> D["Summary policy drifts from GPT-2 samples"]
-    D --> E["Online relabeling helps summaries"]
-    F["Style tasks need very little data"] --> G["Offline labels are enough"]
-    H["Labelers penalize inaccuracy but not copying"] --> I["Copying is the easy way to be accurate"]
-    J["Checking for copying is a quick labeler shortcut"] --> K["Smart copiers preferred over references"]
-    I --> K
-    L["Far more policy episodes than human labels"] --> M["Shared reward and policy weights overfit"]
-```
 
 - **Style tasks work with few labels, offline as well as online.** Why: pretrained generative models may already learn a notion like sentiment from very few examples (authors' explanation)
 - **Human reward beats the sentiment-classifier reward.** The paper gives no reason. A classifier of Amazon reviews may not match what labelers call "positive and happy" in a story (my reading)

@@ -29,19 +29,6 @@
 5. Goal: a reliable "MRI for AI" that audits models for deception, power-seeking, jailbreak weaknesses and cognitive limits
 6. Actions: more researchers and lab investment; light-touch transparency rules on safety testing; chip export controls to buy time
 
-### Flow diagram
-
-```mermaid
-flowchart LR
-    A["Trained model"] --> B["Neurons mix many concepts"]
-    B --> C["Sparse autoencoder"]
-    C --> D["Interpretable features"]
-    D --> E["Circuits (reasoning steps)"]
-    E --> F["Audit for hidden problems"]
-    F --> G["Fix with training"]
-    G --> H["Audit again"]
-```
-
 ### Model
 
 - Methods are applied to language models. Autointerpretability uses another AI system to label the features
@@ -61,15 +48,6 @@ flowchart LR
 ### Why the results come out this way
 
 The author's explanations of the field's findings, not new measurements.
-
-```mermaid
-flowchart TD
-    A["More concepts than neurons"] --> B["Superposition"]
-    B --> C["Single neurons look incoherent"]
-    C --> D["Sparse autoencoders separate features"]
-    E["Deception is the thing being tested for"] --> F["Behavior tests alone are weak evidence"]
-    G["Training against the probe leaks into the model"] --> H["Keep interpretability held out"]
-```
 
 - Neurons are hard to read. WHY: the model packs more concepts than it has neurons by overlapping them (authors' explanation, supported by toy model work)
 - Sparse autoencoders give cleaner units. WHY: they search for combinations of neurons that are only rarely active together, matching how concepts occur (authors' explanation of superposition; the sparsity detail is my reading)

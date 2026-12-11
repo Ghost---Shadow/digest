@@ -27,23 +27,6 @@
 4. Keep the 160 whose firing is most stable across repeats
 5. Mark each 20 ms bin as 1 if the cell spiked at least once, else 0
 
-### Flow diagram
-
-```mermaid
-flowchart LR
-    A["Salamander retina"] --> B["Multi-electrode array"]
-    M["Repeated natural movie"] --> A
-    B --> C["Spike sorting and quality checks"]
-    C --> D["Keep most stable cells"]
-    D --> E["Binary 20 ms words"]
-    E --> F["mat file and zipped text file"]
-```
-
-![Stimulus, spike raster and binary words](figures/retina_mea_dataset_fig1.png)
-
-- Top to bottom: movie frames, spikes of 120 cells, and a zoom showing the spike/silence coding (the paper draws silence as `-1`)
-- Credit: Figure 1 from Tkačik, Marre, Amodei, Schneidman, Bialek and Berry, CC BY, [PLoS Comput Biol](https://doi.org/10.1371/journal.pcbi.1003408)
-
 ### Algorithm
 
 ```python

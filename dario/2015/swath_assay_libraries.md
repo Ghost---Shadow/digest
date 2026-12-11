@@ -30,24 +30,6 @@
 6. Keep the most informative fragments per peptide and export as table or TraML, with decoys if the software needs them
 7. Load into Skyline, OpenSWATH, Spectronaut or PeakView
 
-### Flow diagram
-
-```mermaid
-flowchart TD
-    A["Representative samples plus reference peptides"] --> B["Discovery runs (data-dependent)"]
-    B --> C["Centroided spectra"]
-    C --> D["Two database searches"]
-    D --> E["Combined scores, protein FDR control"]
-    E --> F["Spectral library with iRT times"]
-    F --> G["Optional: split spectra far apart in time"]
-    G --> H["Consensus spectrum per precursor"]
-    F --> H
-    H --> I["Assay library: precursor, fragments, intensities, iRT"]
-    I --> J["Targeted extraction from SWATH runs"]
-```
-
-- In the paper: Figure 1 shows the full tool pipeline, Figure 2 the splitting of identifications with distant elution times ([Nature Protocols](https://doi.org/10.1038/nprot.2015.015))
-
 ### Algorithm
 
 ```python
@@ -106,18 +88,6 @@ def build_assay_library(discovery_raw_files, protein_database, swath_windows):
 - **Case study:** build the library from three yeast runs and report its size at transition, precursor, peptide and protein level
 
 ### Why the results come out this way
-
-```mermaid
-flowchart LR
-    A["Library spectra match the SWATH instrument and processing"] --> B["Relative intensities agree"]
-    B --> C["Intensity score identifies peptides reliably"]
-    D["Chimeric library spectrum"] --> E["Fragments do not elute together in SWATH"]
-    E --> F["Error tends to be rejected"]
-    G["Clean spectrum, wrong sequence"] --> H["Fragments do elute together"]
-    H --> I["Error carries into SWATH results"]
-    J["Many more runs and spectra"] --> K["More chances for wrong matches"]
-    K --> L["Stricter cutoff needed"]
-```
 
 - **Peak-area centroiding does better than the other converters.** The main text reports that algorithms extract intensities differently but gives no mechanism there. Likely: area uses the whole peak, so it is less noisy than apex height `(my reading)`
 - **Larger data sets need a stricter cutoff.** Why: wrong matches pile up as spectra accumulate while true proteins saturate. The paper states the requirement, the saturation explanation is `(my reading)`

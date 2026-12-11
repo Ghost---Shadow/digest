@@ -69,8 +69,6 @@ P(True) needs no training. Only P(IK) is finetuned.
 4. Add a new value head that outputs P(IK).
 5. Finetune the whole model with cross-entropy, applying the loss only at the last token of the question.
 
-![The P(IK) head can be read at every token, and is lower at the end of questions that cannot be answered](per_token_pik_scores.png)
-
 ### Training Flow Code
 
 ```python
@@ -134,19 +132,13 @@ def probability_i_know(question):
 1. **Multiple choice calibration** (section 2): are the model's option probabilities calibrated across sizes, 0-shot vs few-shot, and prompt formats?
    - **Why visible options matter:** without them, probability spreads over paraphrases of the same answer. A single letter per option is also a single token. (authors' explanation), backed by the format comparison (ablation)
 
-   ![Calibration curves for lettered choices, none of the above and the default BIG Bench format](calibration_by_question_format.png)
-
 2. **None of the above** (section 3.1): what happens to accuracy and calibration when it replaces one option?
    - **Why it hurts:** the model seems biased against picking it. (authors' explanation, with no reason for the bias)
-
-   ![Accuracy with and without a none-of-the-above option, and how rarely the model commits to that option](none_of_the_above.png)
 
 3. **True or False on human-written options** (section 3.2): is the model still calibrated when each option is judged alone?
 
 4. **RLHF policies** (section 3.3): are they calibrated, before and after rescaling with one temperature?
    - **Why they look miscalibrated:** RL pushes probability toward whatever gets the most reward, so predictions are too sharp. (authors' explanation) One temperature largely repairs it, so the information is still there. (ablation)
-
-   ![RLHF calibration curves stray from the diagonal and return when the temperature is raised](rlhf_temperature_scaling.png)
 
 5. **Self-evaluation** (section 4): can P(True) separate the model's own right and wrong samples, with and without comparison samples, 0-shot and few-shot?
    - **Why harder than grading given options:** its own samples may sit near its decision boundary, or it is overconfident in them. (authors' explanation)
@@ -154,16 +146,10 @@ def probability_i_know(question):
    - **Why they help less on long-form answers:** the paper gives no reason. Several long solutions are likely harder to compare. (my reading)
    - **Why it improves with size:** checking an answer seems to improve faster than producing one. (authors' explanation)
 
-   ![P(True) of correct and incorrect samples on a short-answer task and a code task](self_evaluation_histograms.png)
-
 6. **P(IK) in distribution** (section 5.1): can the model predict which TriviaQA questions it will get right, at each size?
 
 7. **P(IK) on unseen tasks** (section 5.2): train on TriviaQA only vs on all tasks except GSM8k, then test on each task.
    - **Why calibration breaks:** the model's scores sit at the wrong level, for example uniformly too low on Lambada, even though they still partly rank the questions. Training on more tasks fixes much of it. (ablation)
-
-   ![On new tasks the two groups still differ but are squeezed into a low narrow band](pik_ood_vs_in_distribution.png)
-
-   ![Calibration curves bend away from the diagonal when P(IK) is trained on trivia only](pik_calibration_out_of_distribution.png)
 
 8. **Source material** (section 5.3): does P(IK) rise when a relevant Wikipedia article is in the context, and does article length matter?
    - **Why:** the answer can be pulled from the context, more easily from a short article. (authors' explanation, hedged)
@@ -171,12 +157,8 @@ def probability_i_know(question):
 9. **GSM8k hints** (section 5.4): how does P(IK) react to more of a correct hint, a wrong hint, or a hint for another question?
    - **Why:** a correct hint leaves less of the problem to solve, and the model only partly tells a wrong hint from a right one. (my reading)
 
-   ![P(IK) as more of a good, wrong or unrelated hint is shown](pik_with_gsm8k_hints.png)
-
 10. **Self-knowledge vs question difficulty** (section 5.5): two 12B models with different pretraining data, compared on questions only one of them gets right. Also, whether P(IK) for one model's knowledge trains better when starting from that model.
     - **Why only partly about itself:** each model scores a bit higher on what only it gets right, but the two clouds mostly overlap. Much of the signal is likely shared question difficulty. (my reading)
-
-    ![P(IK) of two models on questions that only one of them answers correctly](two_models_pik_scatter.png)
 
 11. **Entropy and loss baselines** (appendix B): can answer diversity or sample loss tell what the model knows?
     - **Why entropy gets worse on code as models grow:** larger models often produce many different but correct programs. (authors' explanation)
