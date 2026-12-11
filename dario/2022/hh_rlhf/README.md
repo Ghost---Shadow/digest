@@ -20,7 +20,7 @@ Figures in this folder are cropped from the [paper's PDF](https://arxiv.org/pdf/
 ### RL Reward
 
 $$
-r_{\text{total}} = r_{\text{PM}} - \lambda_{\text{KL}} \, D_{\text{KL}}(\pi \,\|\, \pi_0)
+r_{\text{total}} = r_{\text{PM}} - \lambda_{\text{KL}} \thinspace  D_{\text{KL}}(\pi \thinspace \Vert \thinspace  \pi_0)
 $$
 
 where:
@@ -32,7 +32,7 @@ where:
 ### What a Score Difference Means
 
 $$
-P(A > B) = \frac{1}{1 + e^{\,r_{\text{PM}}(B) - r_{\text{PM}}(A)}}, \qquad \Delta \text{Elo} \approx 174 \, \Delta r_{\text{PM}}
+P(A > B) = \frac{1}{1 + e^{\thinspace r_{\text{PM}}(B) - r_{\text{PM}}(A)}}, \qquad \Delta \text{Elo} \approx 174 \thinspace  \Delta r_{\text{PM}}
 $$
 
 - $P(A > B)$: Predicted probability that a human prefers reply $A$ to reply $B$.
@@ -43,7 +43,7 @@ $$
 A restatement of an empirical finding, not a derivation:
 
 $$
-r_{\text{PM}} \approx c_0 + c_1 \sqrt{D_{\text{KL}}(\pi \,\|\, \pi_0)}
+r_{\text{PM}} \approx c_0 + c_1 \sqrt{D_{\text{KL}}(\pi \thinspace \Vert \thinspace  \pi_0)}
 $$
 
 - $c_0, c_1$: Constants fitted to a run. The relation holds for much of RLHF training.
@@ -51,7 +51,7 @@ $$
 ### Mixing the Two Objectives
 
 $$
-L_{\text{total}} = L_{\text{helpfulness}} + \lambda \, L_{\text{harmlessness}}
+L_{\text{total}} = L_{\text{helpfulness}} + \lambda \thinspace  L_{\text{harmlessness}}
 $$
 
 - $\lambda$: Extra weight on harmlessness comparisons, of which there are fewer.

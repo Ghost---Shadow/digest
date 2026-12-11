@@ -22,7 +22,7 @@ The paper writes no equations. These restate its methods in math.
 ### Scaling Law
 
 $$
-L(x) = a \, x^{-b}
+L(x) = a \thinspace  x^{-b}
 $$
 
 where:

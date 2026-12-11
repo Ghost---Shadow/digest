@@ -45,7 +45,7 @@ $$
 ### Smeared Key
 
 $$
-k_j^h = \sigma(\alpha^h) \, k_j^h + \big(1 - \sigma(\alpha^h)\big) \, k_{j-1}^h
+k_j^h = \sigma(\alpha^h) \thinspace  k_j^h + \big(1 - \sigma(\alpha^h)\big) \thinspace  k_{j-1}^h
 $$
 
 - $k_j^h$: Key of head $h$ at position $j$ (the left side is the key actually used).

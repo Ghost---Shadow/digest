@@ -20,7 +20,7 @@ Figures in this folder are the images embedded in the [article](https://transfor
 ### SoLU
 
 $$
-\text{SoLU}(x) = x \cdot \text{softmax}(x), \qquad \text{SoLU}(x)_i = x_i \, \frac{e^{x_i}}{\sum_j e^{x_j}}
+\text{SoLU}(x) = x \cdot \text{softmax}(x), \qquad \text{SoLU}(x)_i = x_i \thinspace  \frac{e^{x_i}}{\sum_j e^{x_j}}
 $$
 
 where:

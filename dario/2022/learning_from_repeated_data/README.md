@@ -22,7 +22,7 @@ Figures in this folder are cropped from the [paper's PDF](https://arxiv.org/pdf/
 The paper describes this mix in words. As a formula, the size of the sample that gets repeated is:
 
 $$
-\lvert D_{\text{repeated}} \rvert = \frac{f \, T}{E}
+\lvert D_{\text{repeated}} \rvert = \frac{f \thinspace  T}{E}
 $$
 
 where:

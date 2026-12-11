@@ -36,7 +36,7 @@ where:
 ### Loss
 
 $$
-L = \sum_x \sum_i I_i \, (x_i - x'_i)^2
+L = \sum_x \sum_i I_i \thinspace  (x_i - x'_i)^2
 $$
 
 - $I_i$: Importance of feature $i$. It decides which features get space when they cannot all fit.
@@ -46,7 +46,7 @@ $$
 The linear model's loss splits into two competing terms:
 
 $$
-L \sim \sum_i I_i \left(1 - \lVert W_i \rVert^2\right)^2 + \sum_{i \neq j} I_j \, (W_j \cdot W_i)^2
+L \sim \sum_i I_i \left(1 - \lVert W_i \rVert^2\right)^2 + \sum_{i \neq j} I_j \thinspace  (W_j \cdot W_i)^2
 $$
 
 - **Feature benefit** (first term): the gain from representing a feature.

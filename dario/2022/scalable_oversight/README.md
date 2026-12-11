@@ -23,9 +23,9 @@ The paper has no numbered equations. These two restate its method.
 
 ### Weighted Majority Vote
 
-$$
+```math
 \hat{y} = \arg\max_{c} \prod_{j} q_j(c), \qquad q_j(c) = \begin{cases} f_j & \text{if person } j \text{ chose } c \\ (1 - f_j)/3 & \text{otherwise} \end{cases}
-$$
+```
 
 where:
 

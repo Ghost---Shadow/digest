@@ -47,7 +47,7 @@ $$
 ### Ceiling and Floor
 
 $$
-\text{ceiling} \approx \frac{1}{N} \sum_{n=1}^{N} p_d(y_n \mid x_n), \qquad \text{floor} = 100\% - \text{ceiling}
+\text{ceiling} \approx \frac{1}{N} \sum_{n=1}^{N} p_d(y_n \mid x_n), \qquad \text{floor} = 1 - \text{ceiling}
 $$
 
 - Wrong labels cap what even a model that strongly has the behavior can score.
