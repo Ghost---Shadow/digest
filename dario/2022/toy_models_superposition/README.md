@@ -43,15 +43,66 @@ $$
 
 ### Why Linear Models Do Not Superpose
 
-The linear model's loss splits into two competing terms:
+The linear model computes $x' = W^T W x + b$, so the output for feature $i$ splits into its own signal and leakage from the other features:
 
 $$
-L \sim \sum_i I_i \left(1 - \lVert W_i \rVert^2\right)^2 + \sum_{i \neq j} I_j \thinspace  (W_j \cdot W_i)^2
+x'_i = \underbrace{\lVert W_i \rVert^2 x_i}_{\text{own signal}} + \underbrace{\sum_{j \neq i} (W_i \cdot W_j) \thinspace x_j}_{\text{leakage}} + b_i
 $$
 
-- **Feature benefit** (first term): the gain from representing a feature.
-- **Interference** (second term): the cost when two directions are not orthogonal. In a linear model it always outweighs the benefit of an extra feature.
-- With a ReLU, negative interference is clipped to zero, so it is free when only one feature is active. A negative bias also hides small positive interference.
+Squaring and averaging the two kinds of error gives two competing terms in the loss:
+
+$$
+L \sim \sum_i I_i \left(1 - \lVert W_i \rVert^2\right)^2 + \sum_{i \neq j} I_j \thinspace (W_j \cdot W_i)^2
+$$
+
+The $\sim$ hides a constant factor. It assumes independent, equally sparse features, with the bias absorbing their means. Sparsity then drops out, so the linear model picks the same solution however sparse the data is.
+
+#### Before the plus sign: how badly a feature's own signal is reproduced
+
+$$
+\sum_i I_i \left(1 - \lVert W_i \rVert^2\right)^2
+$$
+
+The multiplier $\lVert W_i \rVert^2$ should be 1.
+
+| $\lVert W_i \rVert^2$ | Meaning | Cost |
+|---|---|---|
+| 0 | Feature dropped | $I_i$ |
+| 0.5 | Feature half stored | $0.25 \thinspace I_i$ |
+| 1 | Feature fully stored | 0 |
+
+The paper calls this **feature benefit**, because storing a feature removes this cost. $I_i$ makes dropping an important feature hurt more.
+
+#### After the plus sign: how much features corrupt each other
+
+$$
+\sum_{i \neq j} I_j \thinspace (W_j \cdot W_i)^2
+$$
+
+- This is **interference**. $W_j \cdot W_i$ is how much of feature $i$ shows up in the output for feature $j$.
+- The weight is $I_j$, the importance of the feature being damaged.
+- It is zero only when the two directions are at right angles, and there are only $m$ such directions.
+- Because of the square, opposite directions cost as much as identical ones.
+
+#### The trade-off in the smallest case
+
+Two features, one dimension, importance 1 and 0.5:
+
+| $W$ | First term | Second term | Total |
+|---|---|---|---|
+| $[1, 0]$: keep only the first | 0.5 | 0 | **0.5** |
+| $[1, -1]$: store both as opposites | 0 | 1.5 | 1.5 |
+
+No other $W$ does better than $[1, 0]$ here, so the linear model drops the weaker feature.
+
+#### Why a ReLU changes this
+
+Take $W = [1, -1]$ with only the first feature active, $x = (1, 0)$:
+
+- **Linear:** the output is $(1, -1)$, so the second slot is wrong.
+- **ReLU:** the $-1$ is clipped, giving $(1, 0)$, which is exact.
+
+The antipodal pair now fails only when both features fire together, which is rare if they are sparse. That is where superposition comes from. A negative bias also hides small positive interference.
 
 ![A single active feature leaks into the others, and several active features can add up](interference.png)
 
