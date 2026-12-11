@@ -144,37 +144,17 @@ def probe(model):
 
 ### List of Experiments
 
-1. **Repeated epochs and model size**: test loss for each model size as the repeats increase, next to the train loss on the repeated sample.
-   - **Why the damage peaks in the middle:** a few repeats are not memorized, and a tiny sample repeated very often is cheap to memorize. In between, the data can be memorized and takes much of the capacity. The authors call this a suspicion. (authors' explanation)
-   - **Why the train loss is a warning sign:** the peak appears where the loss on the repeated sample approaches zero. This is a co-occurrence. (authors' explanation)
-
-2. **Learning curves**: test loss over training for heavily repeated data. Does it rise partway through and fall again?
-   - **Why:** epoch-wise double descent. The loss rises while the repeats are being memorized. (authors' explanation)
-
-3. **Divergence from the scaling law**: model size multiplier across sizes, and the region of repeats and sizes where damage is large.
-   - **Why bigger models are hit at fewer repeats:** the paper fits the boundary but gives no reason. Possibly more capacity memorizes with fewer exposures. (my reading)
-
-4. **Copying and in-context learning**: loss on a paragraph copied several times, compared with the damage to test loss, and loss at each token position.
-   - **Why copying suffers more than average loss:** memorization pushes the network away from content-independent algorithms such as copying. (authors' explanation)
-
-5. **Induction heads**: prefix matching score across repeated fractions and model sizes, compared with test loss.
-   - **Why they degrade:** in the 2 layer model, the pressure to memorize seems to make a skip-trigram head replace the induction head. (authors' explanation)
-
-6. **Proper names in attention-only models**: per-token loss of control and repeated-data models with 1 and 2 layers.
-   - **Why names are the thing to look at:** a name seen earlier in the text is easiest to predict by copying it, which in a 1 layer model is a skip-trigram. (authors' explanation)
-
-7. **Logit attribution** (2 layer models): is the induction head firing more weakly, or are other heads interfering?
-
-8. **Off distribution**: Python loss of models trained on repeated text.
-   - **Why a drop is expected:** the model has overfitted its training distribution. (authors' explanation)
-
-9. **Training on Python**: does the same double descent and damaging region appear with code?
-   - **Why the code boundaries are less clean:** fewer repeated fractions were averaged, the scan may be too coarse, and code already contains copied examples and forks. (authors' explanation)
-
-10. **Finetuning**: Python finetuning after pretraining on repeated or unique text, compared with training from scratch.
-    - **Why much of the damage is recovered:** the model forgets the repeated sample quickly. (authors' explanation)
-
-11. **Shorter copied paragraph** (ablation): is the failure about copying, or only about long contexts?
+1. Repeated epochs across model sizes
+2. Learning curves and double descent
+3. Divergence from the scaling law
+4. Copying and in-context learning
+5. Induction head prefix matching
+6. Proper names in attention-only models
+7. Logit attribution in 2-layer models
+8. Off-distribution loss on Python
+9. Repetition when training on Python
+10. Finetuning after repeated pretraining
+11. Shorter copied paragraph (ablation)
 
 ## Proofs
 

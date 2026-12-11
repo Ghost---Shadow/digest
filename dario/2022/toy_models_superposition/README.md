@@ -143,34 +143,16 @@ def analyze(weights):
 
 ### List of Experiments
 
-1. **Linear vs ReLU output across sparsity** (section "Basic Results"): which features get represented, and do they share dimensions?
-   - **Why:** dense features co-occur often, so interference is expensive and the model keeps only the most important ones. Sparse features rarely co-occur, so packing in more is worth it. (authors' explanation)
-
-2. **Phase diagrams** (section "Superposition as a Phase Change"): for each sparsity and relative importance, is an extra feature ignored, given its own dimension, or superposed?
-   - **Why the switch is abrupt:** the loss curves of the competing weight layouts cross, so the best layout jumps. (authors' explanation)
-
-3. **Geometry under uniform superposition** (section "The Geometry of Superposition"): how many dimensions does each feature get as sparsity changes?
-   - **Why regular shapes appear:** the model is solving a version of the Thomson problem (spreading points on a sphere). Small shapes placed in orthogonal subspaces do not interfere with each other. (authors' explanation)
-
-4. **Non-uniform sparsity** (section "Non-Uniform Superposition"): what happens when one feature of a pentagon becomes rarer or denser?
-   - **Why the shape flips to two pairs:** past a threshold, dropping the rare feature has a lower loss than keeping all five. (authors' explanation)
-
-5. **Correlated and anti-correlated features** (section "Correlated and Anticorrelated Features"): how are they placed relative to each other?
-   - **Why:** co-active features would interfere, so correlated ones are kept orthogonal, else side by side, else merged. Anti-correlated ones can share opposite directions because they rarely fire together. (my reading)
-
-6. **Learning dynamics** (section "Superposition and Learning Dynamics"): how do feature directions and loss move during training?
-   - **Why the loss drops in steps:** each drop coincides with the weights reorganizing into a new geometry. The paper gives no mechanism for the suddenness.
-
-7. **Adversarial robustness** (section "Relationship to Adversarial Robustness"): how much more loss does an attack cause than in a model without superposition?
-   - **Why superposition is fragile:** the small overlaps between features give an attacker a lever on the target feature. The link to features per dimension is a correlation. (authors' explanation)
-
-8. **Privileged basis** (section "Superposition in a Privileged Basis"): with a ReLU on the hidden layer, does each neuron stand for one feature or several?
-
-9. **Computing absolute value** (section "Computation in Superposition"): can the model compute on features while they are superposed?
-   - **Why neurons turn polysemantic:** the same benefit vs interference trade-off, now inside a layer that must use its ReLU to compute. The least important features share first. (authors' explanation)
-   - **Why the circuit works:** interference is made one-way, and the harmful positive part is turned negative by an inhibiting neuron, which the output ReLU mostly forgives. (authors' explanation)
-
-10. **Ablations**: remove the output ReLU, make one feature sparser or denser, adversarially train, or add an L1 penalty on $h$. Does superposition still appear, and at what cost?
+1. Linear vs ReLU output across sparsity (Basic Results)
+2. Phase diagrams (Superposition as a Phase Change)
+3. Geometry under uniform superposition (The Geometry of Superposition)
+4. Non-uniform sparsity (Non-Uniform Superposition)
+5. Correlated and anti-correlated features
+6. Learning dynamics (Superposition and Learning Dynamics)
+7. Adversarial robustness
+8. Privileged basis (Superposition in a Privileged Basis)
+9. Computing absolute value (Computation in Superposition)
+10. Ablations
 
 ## Proofs
 

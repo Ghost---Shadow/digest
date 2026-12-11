@@ -117,31 +117,14 @@ def blinded_neuron_study(solu_model, baseline_model, neurons_per_model=60):
 
 ### List of Experiments
 
-1. **Training loss** (section "Results on Performance"): loss curves of SoLU and baseline at each size, also converted into the baseline model size that would match, plus training speed.
-   - **Why plain SoLU does worse, more so when large:** less superposition means fewer usable features. (authors' explanation, preliminary)
-   - **Why LayerNorm repairs it:** it likely lets superposition back in through small activations. (authors' explanation)
-
-2. **Downstream tasks:** accuracy of both models on the evals listed above, at each size.
-   - **Why they track each other:** consistent with the matching loss. No reason is given for the few tasks that differ.
-
-3. **Neuron interpretability** (section "Results on Interpretability"): fraction of neurons judged interpretable at first glance in 1, 16, 24, 40 and 64 layer models.
-   - **Why SoLU neurons are easier to read:** inhibition between neurons and superlinearity favor features on a single neuron. (authors' explanation, argued from toy vectors)
-   - **Why the gain shrinks in the 64-layer model:** unknown. Its concepts may be too sophisticated to read in minutes, or depth or optimization may interfere. (authors' explanation, speculative)
-   - The authors later grew pessimistic about this metric: top examples say little about weaker activations.
-
-4. **LayerNorm without SoLU:** is the interpretability change due to SoLU or to the extra LayerNorm?
-   - **Why both are needed:** the LayerNorm alone accounts for only part of the change. (ablation)
-
-5. **Annotator differences:** does the effect depend on who judges?
-   - **Why it does:** one evaluator seemed to hold a higher bar and was less willing to ignore small activations. (authors' explanation)
-
-6. **One-layer neurons:** do the dataset examples agree with the tokens the neuron promotes?
-   - **Why this check is possible here:** with one layer, a neuron's only effect is a direct, nearly linear one on the output logits. (authors' explanation)
-
-7. **Features by depth** (informal): what do neurons in large models respond to in early layers (turning tokens into words), middle layers (abstract ideas) and late layers (turning words back into tokens)? Also neuron splitting and families.
-
-8. **Effect of LayerNorm on meaning:** how often do examples contradict a neuron's apparent meaning, before and after LayerNorm, across activation levels? About 1,000 examples were hand-labeled for one neuron.
-   - **Why weak activations are less clean after LayerNorm:** it scales up features that are not aligned with neurons. (authors' explanation, informal and not blinded)
+1. Training loss (Results on Performance)
+2. Downstream tasks
+3. Neuron interpretability (Results on Interpretability)
+4. LayerNorm without SoLU
+5. Annotator differences
+6. One-layer neurons vs output logits
+7. Features by layer depth
+8. Effect of LayerNorm on neuron meaning
 
 ## Proofs
 

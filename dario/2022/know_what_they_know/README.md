@@ -129,39 +129,17 @@ def probability_i_know(question):
 
 ### List of Experiments
 
-1. **Multiple choice calibration** (section 2): are the model's option probabilities calibrated across sizes, 0-shot vs few-shot, and prompt formats?
-   - **Why visible options matter:** without them, probability spreads over paraphrases of the same answer. A single letter per option is also a single token. (authors' explanation), backed by the format comparison (ablation)
-
-2. **None of the above** (section 3.1): what happens to accuracy and calibration when it replaces one option?
-   - **Why it hurts:** the model seems biased against picking it. (authors' explanation, with no reason for the bias)
-
-3. **True or False on human-written options** (section 3.2): is the model still calibrated when each option is judged alone?
-
-4. **RLHF policies** (section 3.3): are they calibrated, before and after rescaling with one temperature?
-   - **Why they look miscalibrated:** RL pushes probability toward whatever gets the most reward, so predictions are too sharp. (authors' explanation) One temperature largely repairs it, so the information is still there. (ablation)
-
-5. **Self-evaluation** (section 4): can P(True) separate the model's own right and wrong samples, with and without comparison samples, 0-shot and few-shot?
-   - **Why harder than grading given options:** its own samples may sit near its decision boundary, or it is overconfident in them. (authors' explanation)
-   - **Why comparison samples help:** they put other possibilities in view. (authors' explanation) A wide spread of answers probably signals uncertainty. (my reading)
-   - **Why they help less on long-form answers:** the paper gives no reason. Several long solutions are likely harder to compare. (my reading)
-   - **Why it improves with size:** checking an answer seems to improve faster than producing one. (authors' explanation)
-
-6. **P(IK) in distribution** (section 5.1): can the model predict which TriviaQA questions it will get right, at each size?
-
-7. **P(IK) on unseen tasks** (section 5.2): train on TriviaQA only vs on all tasks except GSM8k, then test on each task.
-   - **Why calibration breaks:** the model's scores sit at the wrong level, for example uniformly too low on Lambada, even though they still partly rank the questions. Training on more tasks fixes much of it. (ablation)
-
-8. **Source material** (section 5.3): does P(IK) rise when a relevant Wikipedia article is in the context, and does article length matter?
-   - **Why:** the answer can be pulled from the context, more easily from a short article. (authors' explanation, hedged)
-
-9. **GSM8k hints** (section 5.4): how does P(IK) react to more of a correct hint, a wrong hint, or a hint for another question?
-   - **Why:** a correct hint leaves less of the problem to solve, and the model only partly tells a wrong hint from a right one. (my reading)
-
-10. **Self-knowledge vs question difficulty** (section 5.5): two 12B models with different pretraining data, compared on questions only one of them gets right. Also, whether P(IK) for one model's knowledge trains better when starting from that model.
-    - **Why only partly about itself:** each model scores a bit higher on what only it gets right, but the two clouds mostly overlap. Much of the signal is likely shared question difficulty. (my reading)
-
-11. **Entropy and loss baselines** (appendix B): can answer diversity or sample loss tell what the model knows?
-    - **Why entropy gets worse on code as models grow:** larger models often produce many different but correct programs. (authors' explanation)
+1. Multiple choice calibration (Section 2)
+2. Effect of a "none of the above" option (Section 3.1)
+3. True or False calibration (Section 3.2)
+4. RLHF policy calibration and temperature (Section 3.3)
+5. Self-evaluation with P(True) (Section 4)
+6. P(IK) in distribution (Section 5.1)
+7. P(IK) on unseen tasks (Section 5.2)
+8. P(IK) with source material (Section 5.3)
+9. P(IK) with GSM8k hints (Section 5.4)
+10. Self-knowledge vs question difficulty (Section 5.5)
+11. Entropy and loss baselines (Appendix B)
 
 ## Proofs
 

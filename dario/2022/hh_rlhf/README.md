@@ -121,42 +121,18 @@ def chat_turn(conversation, collecting_data):
 
 ### List of Experiments
 
-1. **Preference model scaling and calibration** (sections "Basic Scaling Results" and "Calibration"): how does accuracy change with model size, data size, conversation turn and score difference?
-   - **Why calibration matters:** the score is the RL reward, so it can only be trusted where it still predicts human choices. (authors' explanation)
-
-2. **Do preference models learn the intended preferences?** (section "Evaluating Helpful and Harmless Preference Models"): HHH evaluation, Bot Adversarial Dialogues, gendered score differences, and agreement among crowdworkers, authors and the model.
-   - **Why they prefer confident but subtly wrong answers over honest unhelpful ones:** they were trained only on model-written replies, so human-written traps may be out of distribution. (authors' explanation)
-
-3. **Helpful vs harmless data mixture** (section "Mixing Helpful and Harmless Objectives"): what happens to each test accuracy as the training mix and loss weight change?
-   - **Why a model trained on one fails on the other:** the two goals pull against each other. Larger models cope better with a mix, perhaps because they can first tell reasonable requests from harmful ones. (ablation, authors' explanation)
-
-4. **Robustness of RLHF** (section "Robustness Experiments"): train the policy against one preference model and score it with another trained on separate data.
-   - **Why the two drift apart late:** preference models are weaker at high scores, and the policy exploits the one it trains against. Larger models hold up longer. (ablation, authors' explanation)
-   - **Why reward is linear in the square root of KL:** the policy stays close enough to its start for a series expansion to hold. (authors' explanation)
-
-5. **Helpfulness vs harmlessness in the policy** (section "Tension Between Helpfulness and Harmlessness"): where do the policy's scores sit inside the preference model's data?
-   - **Why policies turned evasive:** "I can't answer that" already scores well on harmlessness and is easy to learn. Red-team data only shows what not to do, never a good reply to a bad request. (authors' explanation)
-
-6. **Iterated online training** (section "Iterated Online RLHF"): how does the quality of collected data shift, and do crowdworker ratings follow the preference model's prediction?
-   - **Why ratings rise less than predicted:** mostly distribution shift between held-out prompts and live chats, plus non-transitive scores and preference model errors. (authors' explanation)
-
-7. **Online vs static data, controlled** (same section): equal data size and settings, compared by crowdworker Elo.
-   - **Why online data helps:** it covers the high-scoring region, so the preference model can learn finer differences between good replies. (ablation, authors' explanation)
-
-8. **Crowdworker preferences** (introduction summary): Elo for context-distilled, static RLHF and online RLHF models, and a comparison with professional writers.
-   - **Why the writer comparison should be read with care:** the writers' prompts were not adversarial. (authors' explanation)
-
-9. **Cost to capability** (section "NLP Evaluations"): do RLHF models lose accuracy on standard zero- and few-shot benchmarks?
-   - **Why small models pay and large ones do not:** larger models finetune more effectively and forget less, and the feedback data came from 52B models. (authors' explanation, stated as expectations)
-
-10. **Honesty and bias** (section "Honesty and Biases"): TruthfulQA, sentiment towards races and religions, BBQ-Lite and gender bias.
-    - **Why truthfulness improves:** presumably because crowdworkers were told that lying is not helpful. (authors' explanation)
-    - **Why gender bias is not removed:** large RLHF models show much the same biases as the context-distilled model sampled at a lower temperature. (authors' explanation)
-
-11. **Specialized skills** (sections "Summarization" and the code model evaluation): does mixing in summarization data hurt, and does RLHF change code ability on HumanEval?
-    - **Why code ability can improve:** presumably better general instruction following. Simply prompting the base code model does slightly better. (authors' explanation)
-
-12. **Out-of-distribution detection** (section on rejecting strange or harmful requests): can harmful prompts be flagged by their distance from helpfulness data, with few or no harmful examples?
+1. Preference model scaling and calibration (Basic Scaling Results, Calibration)
+2. Whether preference models learn the intended preferences
+3. Helpful vs harmless data mixture (Mixing the Two Objectives)
+4. Robustness of RLHF (Robustness Experiments)
+5. Tension between helpfulness and harmlessness
+6. Iterated online RLHF
+7. Online vs static data, controlled
+8. Crowdworker Elo across policies and professional writers
+9. Effect on NLP benchmarks (NLP Evaluations)
+10. Honesty and bias (Honesty and Biases)
+11. Summarization and code abilities
+12. Out-of-distribution detection of harmful requests
 
 ## Proofs
 

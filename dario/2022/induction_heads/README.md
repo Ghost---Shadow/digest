@@ -136,33 +136,14 @@ def analyze_snapshot(model, fixed_examples, random_tokens):
 
 ### List of Experiments
 
-1. **Co-occurrence** (Argument 1): when during training do the in-context learning score, each head's prefix matching score, the loss curve and the PCA path change? Also checked against the learning rate and weight decay schedule, and on a books-only dataset.
-   - **Why all of them change in one window:** induction heads form there, and a head that copies what followed an earlier match gets more useful as context grows. (authors' explanation)
-   - **Why one-layer models show no jump:** matching on the previous token needs one head feeding another, so at least two layers. (authors' explanation)
-   - **Why this is not proof:** the model may simply learn to compose layers then, which would cause both. (authors' explanation)
-
-2. **What the model got better and worse at:** per-token loss on the opening of Harry Potter, before and after the window.
-   - **Why repeats get easier and broken repeats harder:** the model now predicts that a sequence will continue as it did last time. (authors' explanation)
-
-3. **Smeared keys vs vanilla** (Argument 2): if induction is made easier to express, does in-context learning move too?
-   - **Why it does:** the key already holds the previous token, so no second head has to be learned first. (authors' explanation, tested by an architecture change)
-
-4. **Ablations** (Argument 3): in small models, how does removing each head change the in-context learning score and the before/after change in per-token loss?
-   - **Why the loss of in-context learning points at induction heads:** the heads it depends on are the ones that score as induction heads. (ablation)
-   - **Why the case is stronger without MLPs:** in-context learning is then nearly a sum over heads, while MLPs can interact with them. (authors' explanation)
-   - **Why removing some other heads seems to help:** some tokens can be predicted either way, so damaging ordinary prediction leaves more for the context to explain. (authors' explanation)
-
-5. **Generality** (Argument 4): do heads in the 40-layer model that copy random tokens also do translation (English, French, German) and template matching? Measured with attention patterns, logit attribution, copying and prefix matching scores.
-   - **Why one head could do both:** it may match and copy on more abstract features built by earlier layers. Not reverse engineered. (authors' explanation)
-
-6. **Mechanism** (Argument 5): do the weights of small attention-only models explain the behaviour? The head scores are also checked against measures computed from the weights.
-   - **Why the circuit works:** the output-value part copies the attended token, and the query-key part uses what an earlier head wrote to find the right position. (authors' explanation)
-
-7. **Continuity** (Argument 6): do the same measurements look alike from small to large models, and at what depth do induction heads form?
-   - **Why this only supports an analogy:** larger models can afford other kinds of composing heads that may form in the same window. (authors' explanation)
-
-8. **Score sensitivity** (section "Unexplained Curiosities"): does model size change the in-context learning score if other token positions are used, and where in the context do large models gain over small ones?
-   - **Why the score barely depends on size:** large models take most of their advantage from the first few tokens. Why the later gain is so similar is left open. (authors' explanation, partial)
+1. Co-occurrence of induction heads and in-context learning (Argument 1)
+2. Per-token changes on Harry Potter
+3. Smeared keys vs vanilla architecture (Argument 2)
+4. Attention head ablations (Argument 3)
+5. Generality to translation and template matching (Argument 4)
+6. Mechanism read from the weights (Argument 5)
+7. Continuity from small to large models (Argument 6)
+8. Sensitivity of the in-context learning score (Unexplained Curiosities)
 
 ## Proofs
 

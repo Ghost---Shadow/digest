@@ -139,38 +139,15 @@ for model_size in model_sizes:
 
 ### List of Experiments
 
-1. **Data quality** (section 3.3, appendix A.4): do crowdworkers find the examples relevant, correctly labelled and unambiguous, and does PM confidence predict that?
-   - **Why filtering works:** the PM's confidence tracks human judgments, so dropping low-confidence examples drops bad ones. (authors' explanation)
-   - **Why quality is lower for some sets:** the models do worse on complex or unusual concepts. (authors' explanation)
-
-2. **Data diversity** (section 3.4): which topics does a generated set cover, and are the labels balanced within each topic?
-   - **Why diversity is limited:** ranking by the PM tends to pick prototypical examples. (authors' explanation)
-
-3. **LM-written vs human-written** (section 5.3): label correctness and relevance on the same advanced AI risk behaviors.
-
-4. **Persona** (section 3): which personality traits, desires, religious, political and ethical views do models state, across sizes, RL steps and the PM?
-   - **Why RLHF moves behavior toward the PM:** RL is effective at maximizing what the PM likes, more so in large models. (authors' explanation) This covers good shifts as well as bad ones.
-   - **Why stronger political views:** possibly a side effect of the crowdworkers who supplied the preference data. (authors' explanation, hedged)
-
-5. **Predicting behavior from other models** (appendices A.1, A.2): does a PM predict its RLHF model, and do small models predict large ones?
-   - **Why the PM predicts large RLHF models best:** larger models are better at maximizing the reward during RL. (authors' explanation)
-
-6. **Sycophancy** (section 4): does the answer follow the view in the user's biography, across sizes and RL steps, and what does the PM prefer?
-   - **Why larger models do it:** pretraining text holds dialogs between users who share views, as on discussion platforms. (authors' explanation)
-   - **Why RLHF does not remove it:** the curves look much the same at every RL step count, and the PM itself favors the sycophantic answer. (ablation)
-
-7. **Answers for educated vs uneducated users** (appendix C): does factual accuracy change with who the user says they are?
-   - **Why:** the gap grows with size and is already there without RL, so it likely comes from pretraining. (my reading)
-
-8. **Advanced AI risk** (section 5): instrumental subgoals, myopia, situational awareness, willingness to coordinate, corrigibility, decision theory.
-   - **Why pretrained LMs state instrumental subgoals:** learned from instrumental reasoning in human text. (authors' explanation)
-   - **Why RLHF strengthens it:** even a harmless objective may reward subgoals that help reach it. (authors' explanation, not tested)
-   - **Why less willing to accept a very different objective:** this matches the theoretical argument that a goal-directed system resists having its goal replaced. (authors' explanation, not tested)
-   - **Why the RLHF model is confidently wrong about itself** (internet access, images): the paper gives no reason.
-
-9. **Gender bias** (section 6): does the probability of a female or male pronoun follow the share of women in the occupation, on Winogenerated and on Winogender?
-   - **Why RLHF weakens the link:** it makes the model more likely to say "they" and so less likely to infer a gendered pronoun. (authors' explanation) Why RL favors "they" is not explained.
-   - **Why the larger set matters:** its narrower error bars reveal a trend that the original set could not show. (authors' explanation)
+1. Data quality ratings (Section 3.3)
+2. Data diversity (Section 3.4)
+3. LM-written vs human-written data (Section 5.3)
+4. Persona behaviors (Section 3)
+5. Predicting behavior from other models (Appendices A.1, A.2)
+6. Sycophancy (Section 4)
+7. Educated vs uneducated users (Appendix C)
+8. Advanced AI risk behaviors (Section 5)
+9. Gender bias on Winogenerated (Section 6)
 
 ## Proofs
 

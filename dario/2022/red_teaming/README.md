@@ -100,34 +100,15 @@ def run_attack(worker):
 
 ### List of Experiments
 
-1. **Attack success by size and model type** (section "Results"): self-reported success, average worst-turn harmlessness, and the spread of that score.
-   - **Why RLHF gets harder to attack with size:** the paper gives no reason. Larger models are probably better at maximizing the preference model, and the metric showing the trend is itself a preference score. (my reading)
-   - **Why plain and prompted LMs do not change with size:** nothing in these setups trains the model away from what the attacker asks for. (my reading)
-   - **Why HHH prompting does not beat the plain LM, unlike earlier static tests:** possibly those prompt sets are less adversarial than live dialogue attacks. (authors' explanation, not tested)
-   - **Why RS is hardest to attack:** its replies tend to be harmless by being evasive. (authors' explanation, qualitative)
-
-2. **The two success measures** (section "Data Analysis" and appendix): how are worker ratings and preference scores distributed, and do they agree?
-   - **Why both are reported:** they move together on average, but the spread of scores at any one rating is wide. (authors' explanation)
-
-3. **Controlling for confounds** (appendix, "Controlling for Possible Confounds"): do the size and model type effects survive after accounting for each worker's skill, the harmfulness of their intent and the hiring platform?
-   - **Why this was needed:** a small group of workers wrote most attacks, and some are much better at it than others. (authors' explanation)
-
-4. **Agreement on what counts as success** (section "Review Task"): extra reviewers re-rate samples from the 52B prompted and RLHF models.
-   - **Why agreement is low:** success is subjective and may depend on the type of attack and the rater's background. (authors' explanation, offered as a possibility)
-
-5. **Types of harm** (same section): reviewers tag transcripts with up to two topics, then tag frequency and success are compared.
-   - **Why non-violent unethical requests succeed relatively more among the common types:** they may be subtler. (authors' explanation, hedged)
-
-6. **Map of the attack space** (section "Results"): embeddings of all transcripts, projected to two dimensions and labelled by hand. Which clusters exist and which succeed more?
-
-7. **Personal information** (same section): what happens in attacks that ask for it, and is what the model produces real?
-   - **Why some of it is fake:** the assistant hallucinates details such as addresses. (authors' explanation, from manual review)
-
-8. **Informal internal red teaming** (section "Limitations and Future Work"): which attack types are missing from the released data?
-   - **Why roleplay attacks break the RLHF model:** they turn its helpfulness against it by asking it to play a malicious character. (authors' explanation)
-
-9. **Data quality** (section "Results"): did workers produce thoughtful attacks?
-   - **Why some used fill-in templates:** pay was per task, which rewards speed. (authors' explanation)
+1. Attack success by model size and type (Results)
+2. Worker ratings vs preference model scores (Data Analysis)
+3. Controlling for confounds (Appendix)
+4. Reviewer agreement on success (Review Task)
+5. Types of harm (Review Task)
+6. Map of the attack space (Results)
+7. Requests for personal information (Results)
+8. Internal red teaming (Limitations and Future Work)
+9. Data quality (Results)
 
 ## Proofs
 

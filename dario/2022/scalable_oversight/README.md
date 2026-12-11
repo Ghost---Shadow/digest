@@ -119,30 +119,13 @@ def best_of_20_chain_of_thought(assistant, preference_model, question):
 
 ### List of Experiments
 
-1. **Human with model vs either alone**: accuracy on MMLU and timed QuALITY, for individuals and for the weighted majority vote.
-   - **Why the team beats the model:** people probe it for consistency, resample after resets, and do the final synthesis themselves. (authors' explanation, from transcripts and notes)
-   - **Why the team beats the person:** the model supplies knowledge (MMLU) and gathers the relevant parts of a story (QuALITY). (authors' explanation, from the task design)
-   - **Why the team stays below experts:** people sometimes accept confident, plausible false claims that they cannot fact-check. (authors' explanation)
-
-2. **Model-only prompting**: zero-shot, 5-shot and best-of-20 chain-of-thought.
-   - **Why simple human strategies still do better:** systematic prompting seems to make the model argue for the right answer more often than it picks it on its own. (authors' explanation)
-
-3. **Calibration**: calibration error for humans, models and teams.
-   - **Why it can be worse for teams and chain-of-thought on MMLU:** RLHF for helpfulness degrades the calibration of the underlying model. (authors' explanation, citing their earlier work) That people inherit this is (my reading).
-
-4. **Confidence**: how stated confidence changes with model access, and accuracy among the most confident votes.
-
-5. **Interaction behavior**: dialog turns and context resets per question.
-   - **Why few resets on QuALITY:** the time limit. (authors' explanation)
-
-6. **Learning effect**: accuracy in the first vs second half of each assisted session, since answers are revealed.
-
-7. **Strategies people used** (qualitative):
-   - Trust the model's facts, distrust its long reasoning chains and arithmetic.
-   - Ask for facts and definitions before asking about the question, to avoid being primed.
-   - Test each choice as a separate true or false question, with a reset in between.
-   - On stories, ask for a quote and then search the text for it.
-   - **Why resets help:** the assistant is reluctant to contradict itself, so an early mistake shapes later replies. (authors' explanation, from the participant instructions)
+1. Human with model vs either alone on MMLU and QuALITY
+2. Model-only prompting
+3. Calibration error
+4. Confidence and model access
+5. Dialog turns and context resets
+6. Learning effect within a session
+7. Strategies people used (qualitative)
 
 ## Proofs
 
